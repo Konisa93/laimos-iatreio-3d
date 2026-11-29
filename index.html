@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#efe9e1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ιατρείο · Β΄ Όροφος — Παναγή Κυριακού 12, Μαρούσι</title>
+<link rel="stylesheet" href="style.css?v=2">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three.module.min.js",
+  "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body class="model">
+<canvas id="scene"></canvas>
+
+<div id="loader"><div class="ld-title">ΙΑΤΡΕΙΟ <span>/</span> Β΄ ΟΡΟΦΟΣ</div><div class="ld-bar"><i></i></div></div>
+
+<header class="hud-top">
+  <div class="title">
+    <h1>ΙΑΤΡΕΙΟ <span>/</span> Β΄ ΟΡΟΦΟΣ</h1>
+    <p>Παναγή Κυριακού 12 · Μαρούσι</p>
+  </div>
+  <div class="mode" role="tablist">
+    <button data-mode="walk" role="tab">Περιήγηση</button>
+    <button data-mode="model" class="on" role="tab">Μακέτα</button>
+  </div>
+</header>
+
+<canvas id="minimap" width="300" height="230" aria-label="Κάτοψη"></canvas>
+
+<div id="labels"></div>
+
+<div class="hud-bottom">
+  <nav id="rooms"></nav>
+  <div id="sunbar">
+    <button id="sunToggle" class="pill" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
+      <span id="sunLabel">09:30</span>
+    </button>
+    <button id="lampToggle" class="pill icon" title="Φωτισμός">
+      <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div id="sunpanel" hidden>
+    <div class="row">
+      <span class="cap">Ώρα</span>
+      <input id="hour" type="range" min="5" max="21" step="0.0833" value="9.5">
+      <span id="hourOut" class="val">09:30</span>
+    </div>
+    <div class="row seasons">
+      <button data-day="today" class="on">Σήμερα</button>
+      <button data-day="12-21">Χειμώνας</button>
+      <button data-day="03-20">Άνοιξη</button>
+      <button data-day="06-21">Καλοκαίρι</button>
+      <button data-day="09-22">Φθινόπωρο</button>
+    </div>
+    <div class="row meta"><span id="sunMeta"></span><button id="play" class="mini">▶ Μέρα</button></div>
+  </div>
+</div>
+
+<div id="fader"></div>
+<div id="joy"><i></i></div>
+<div id="tapring"></div>
+<div id="hint">Επιλέξτε έναν χώρο για να μπείτε</div>
+
+<script type="module" src="app.js?v=3"></script>
+</body>
+</html>
