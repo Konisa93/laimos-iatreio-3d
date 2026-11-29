@@ -148,7 +148,7 @@ const M = {
   brass: new THREE.MeshStandardMaterial({ color: 0xb8925a, roughness: 0.3, metalness: 1 }),
   steel: new THREE.MeshStandardMaterial({ color: 0xc2bcb2, roughness: 0.38, metalness: 0.55, envMapIntensity: 2.2 }),
   glass: new THREE.MeshPhysicalMaterial({ color: 0xe6eef0, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.16, envMapIntensity: 1.4, depthWrite: false, side: THREE.DoubleSide }),
-  mirror: new THREE.MeshStandardMaterial({ color: 0xe4e8e8, roughness: 0.08, metalness: 0.9, envMapIntensity: 3.2 }),
+  mirror: new THREE.MeshStandardMaterial({ color: 0xd2d7d7, roughness: 0.18, metalness: 0.35, emissive: 0x5c6061, envMapIntensity: 1.5 }),
   screen: new THREE.MeshStandardMaterial({ map: tvTex, emissive: 0xffffff, emissiveMap: tvTex, emissiveIntensity: 0.55, roughness: 0.2 }),
   led: new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffc77a, emissiveIntensity: 2.2 }),
   downlight: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff1dc, emissiveIntensity: 0 }),
@@ -551,7 +551,7 @@ box(914.2, 432.0, 915.0, 436.0, 1.05, 1.18, M.black, { cast: false });
 
 // balconies — planters and loungers
 plant(268, 600, 1.35, 'olive', M.potDark);
-plant(565, 735, 1.15, 'olive', M.pot);
+plant(600, 702, 1.1, 'olive', M.pot);
 plant(289, 283, 1.15, 'leaf', M.potDark);
 box(300, 712, 320, 745, 0, 0.42, M.oak, { round: 0.02, collide: true });
 box(430, 715, 488, 745, 0, 0.32, M.oak, { round: 0.02, collide: true });
@@ -588,8 +588,8 @@ for (const [x, y, i] of [[430, 365, 1], [410, 560, 1], [690, 585, 1.3], [640, 39
     const x = mx(640) + i * 6.5 + r() * 1.5, z = mz(806) + 0.75;
     const t = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 3.2, 8), M.trunk); t.position.set(x, FLOOR_Y + 1.6, z); t.castShadow = true; streetTrees.add(t);
     for (let k = 0; k < 3; k++) {
-      const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4 + r() * 0.6, 3), M.street);
-      c.position.set(x + (r() - 0.5) * 1.2, FLOOR_Y + 3.6 + r() * 1.2, z + (r() - 0.5) * 1.2); c.castShadow = true; streetTrees.add(c);
+      const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0 + r() * 0.45, 3), M.street);
+      c.position.set(x + (r() - 0.5) * 1.0, FLOOR_Y + 3.0 + r() * 0.7, z + (r() - 0.5) * 1.0); c.castShadow = true; streetTrees.add(c);
     }
   }
 }
@@ -709,7 +709,7 @@ function resolve(p) {
 }
 
 /* ------------------------------------------------------------------ */
-/* rooms                                                               */
+/* rooms + net areas measured on the drawing's inner wall faces        */
 /* ------------------------------------------------------------------ */
 const ROOMS = [
   { name: 'ΑΝΑΜΟΝΗ', chipName: 'Αναμονή', area: [496, 452, 816, 712], label: [690, 585], at: [600, 500], look: [760, 680] },
@@ -722,70 +722,123 @@ const ROOMS = [
   { name: 'ΕΞΩΣΤΗΣ 4', chipName: 'Εξώστης 4', area: [250, 258, 306, 410], label: [285, 350], at: [289, 380], look: [230, 300] },
   { name: 'ΚΛΙΜΑΚΟΣΤΑΣΙΟ', chipName: 'Κλιμακοστάσιο', area: [816, 215, 1020, 545], label: [916, 330], at: [858, 470], look: [930, 330] },
 ];
+const AREA_POLY = {
+  office: [[326.3, 276.5], [426.4, 270.5], [426.1, 267.7], [581.4, 258.0], [581.4, 446.4], [326.3, 446.4]],
+  exam: [[326.3, 452.2], [490.7, 452.2], [490.7, 666.2], [331.9, 666.2], [331.9, 584.2], [326.3, 584.2]],
+  bath: [[587, 257.6], [629.6, 254.9], [629.6, 265.5], [658, 265.5], [658, 253.1], [762.8, 246.6], [762.8, 340.3], [587, 340.3]],
+  wc: [[768.5, 268.8], [813.8, 268.8], [813.8, 342], [816.6, 342], [816.6, 413.4], [734.4, 413.4], [734.4, 346], [768.5, 346]],
+  waiting: [[587, 346], [728.8, 346], [728.8, 419], [816.6, 419], [816.6, 583.8], [813.8, 583.8], [813.8, 711.6], [658, 711.6], [658, 666.2], [496.3, 666.2], [496.3, 452.2], [587, 452.2]],
+  b3: [[252.6, 566.8], [306.4, 566.8], [306.4, 657.8], [295.1, 657.8], [295.1, 703.2], [337.6, 703.2], [337.6, 686.2], [615.4, 686.2], [615.4, 757], [252.6, 757]],
+  b4: [[272.4, 271.7], [306.4, 269.5], [306.4, 397], [272.4, 397]],
+};
+const areaOf = p => { let a = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += (p[j][0] + p[i][0]) * (p[j][1] - p[i][1]); return Math.abs(a / 2) / (S * S); };
+const AREA = Object.fromEntries(Object.entries(AREA_POLY).map(([k, p]) => [k, areaOf(p)]));
+const NET = AREA.office + AREA.exam + AREA.bath + AREA.wc + AREA.waiting;
+const fmtA = a => '≈ ' + a.toFixed(1).replace('.', ',') + ' m²';
+
+/* ------------------------------------------------------------------ */
+/* view state — targets (yaw/pitch) and smoothed camera (cyaw/cpitch)   */
+/* ------------------------------------------------------------------ */
 const EYE = 1.62;
 const player = new THREE.Vector2(mx(600), mz(500));
-let yaw = 0, pitch = -0.04;
-function lookAtPlan(x, y) { const dx = mx(x) - player.x, dz = mz(y) - player.y; yaw = Math.atan2(-dx, -dz); pitch = -0.05; }
-function goRoom(r, instant) {
-  hideHint();
-  const tgt = new THREE.Vector2(mx(r.at[0]), mz(r.at[1]));
-  if (mode !== 'walk') setMode('walk');
-  if (instant) { player.copy(tgt); lookAtPlan(...r.look); return; }
-  fadeTo(() => { player.copy(tgt); lookAtPlan(...r.look); walkTarget = null; glide = null; });
-}
+const vel = new THREE.Vector2();
+let yaw = 0, pitch = -0.04, cyaw = 0, cpitch = -0.04, yawVel = 0, pitchVel = 0;
+const wrapPi = a => Math.atan2(Math.sin(a), Math.cos(a));
+const damp = (k, dt) => 1 - Math.exp(-k * dt);
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+function snapView() { cyaw = yaw; cpitch = pitch; yawVel = pitchVel = 0; vel.set(0, 0); }
+function lookAtPlan(x, y) { const dx = mx(x) - player.x, dz = mz(y) - player.y; yaw = cyaw + wrapPi(Math.atan2(-dx, -dz) - cyaw); pitch = -0.05; }
+const UP = new THREE.Vector3(0, 1, 0), _m4 = new THREE.Matrix4();
+const quatLook = (pos, tgt) => new THREE.Quaternion().setFromRotationMatrix(_m4.lookAt(pos, tgt, UP));
+const eyePos = () => new THREE.Vector3(player.x, EYE, player.y);
+const eyeQuat = () => new THREE.Quaternion().setFromEuler(new THREE.Euler(cpitch, cyaw, 0, 'YXZ'));
+
 const fader = document.getElementById('fader');
 function fadeTo(fn) {
   fader.classList.add('on');
-  setTimeout(() => { fn(); requestAnimationFrame(() => fader.classList.remove('on')); }, 260);
+  setTimeout(() => { fn(); requestAnimationFrame(() => requestAnimationFrame(() => fader.classList.remove('on'))); }, 320);
 }
-let glide = null, walkTarget = null;
+let walkTarget = null;
+function goRoom(r, instant) {
+  hideHint();
+  const tgt = new THREE.Vector2(mx(r.at[0]), mz(r.at[1]));
+  const place = () => { player.copy(tgt); lookAtPlan(...r.look); snapView(); walkTarget = null; };
+  if (mode === 'tour') stopTour(false);
+  if (mode !== 'walk' || instant) { place(); if (mode !== 'walk') setMode('walk'); return; }
+  fadeTo(place);
+}
 
 const roomsNav = document.getElementById('rooms');
 const labelsEl = document.getElementById('labels');
-ROOMS.forEach((r, i) => {
+ROOMS.forEach(r => {
   const b = document.createElement('button'); b.textContent = r.chipName;
   b.onclick = () => goRoom(r); roomsNav.appendChild(b); r.chip = b;
   const l = document.createElement('button'); l.textContent = r.name; l.onclick = () => goRoom(r); labelsEl.appendChild(l); r.tag = l;
 });
 
 /* ------------------------------------------------------------------ */
-/* modes: walk / model                                                 */
+/* camera flights between model view and eye level                     */
 /* ------------------------------------------------------------------ */
-let mode = 'walk';
-const orbit = new OrbitControls(camera, canvas);
-orbit.enabled = false; orbit.enableDamping = true; orbit.dampingFactor = 0.08;
-orbit.target.set(mx(640), 0.6, mz(490));
-orbit.minDistance = 6; orbit.maxDistance = 70; orbit.maxPolarAngle = THREE.MathUtils.degToRad(82);
-let savedOrbit = null, walkHintShown = false;
-function setMode(m) {
-  mode = m; document.body.classList.toggle('model', m === 'model');
-  document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
-  ceilingGroup.visible = m === 'walk'; streetTrees.visible = m === 'walk';
-  renderer.shadowMap.needsUpdate = true;
-  if (m === 'model') {
-    orbit.enabled = true; camera.fov = 38;
-    if (savedOrbit) camera.position.copy(savedOrbit);
-    else { const k = camera.aspect < 1 ? 1.95 : 1; camera.position.set(mx(640) - 7.5 * k, 15.5 * k, mz(490) + 13.5 * k); }
-    orbit.update();
-  } else {
-    savedOrbit = camera.position.clone(); orbit.enabled = false; fitFov();
-    if (!walkHintShown) {
-      walkHintShown = true;
-      hint.textContent = isTouch ? 'Σύρετε για να κοιτάξετε · Χειριστήριο κάτω αριστερά · Πατήστε στο δάπεδο για να πάτε εκεί'
-        : 'Σύρετε για να κοιτάξετε · W A S D για κίνηση · Κλικ στο δάπεδο για να πάτε εκεί';
-      hint.classList.remove('off'); setTimeout(hideHint, 5500);
-    }
-  }
-  camera.updateProjectionMatrix();
+let camFly = null;
+function flyTo(pos, quat, fov, dur, dir, onDone) {
+  const fp = camera.position.clone();
+  const ctrl = dir === 'down' ? pos.clone().add(new THREE.Vector3(0, 6, 0)) : fp.clone().add(new THREE.Vector3(0, 6, 0));
+  camFly = { fp, fq: camera.quaternion.clone(), ff: camera.fov, pos, quat, fov, ctrl, t: 0, dur, onDone };
 }
-document.querySelectorAll('.mode button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
-function fitFov() { camera.fov = camera.aspect < 1 ? 78 : 66; camera.updateProjectionMatrix(); }
+function updateFly(dt) {
+  const f = camFly; f.t = Math.min(1, f.t + dt / f.dur); const e = ease(f.t), u = 1 - e;
+  camera.position.set(0, 0, 0).addScaledVector(f.fp, u * u).addScaledVector(f.ctrl, 2 * u * e).addScaledVector(f.pos, e * e);
+  camera.quaternion.slerpQuaternions(f.fq, f.quat, e);
+  camera.fov = f.ff + (f.fov - f.ff) * e; camera.updateProjectionMatrix();
+  if (f.t >= 1) { camFly = null; f.onDone && f.onDone(); }
+}
 
 /* ------------------------------------------------------------------ */
-/* input: drag-look, joystick, tap-to-walk, keyboard                   */
+/* modes: walk / model / tour                                          */
+/* ------------------------------------------------------------------ */
+let mode = 'model';
+const orbit = new OrbitControls(camera, canvas);
+orbit.enabled = false; orbit.enableDamping = true; orbit.dampingFactor = 0.06; orbit.rotateSpeed = 0.7;
+orbit.target.set(mx(640), 0.6, mz(490));
+orbit.minDistance = 6; orbit.maxDistance = 70; orbit.maxPolarAngle = THREE.MathUtils.degToRad(82);
+orbit.autoRotateSpeed = 0.5;
+orbit.addEventListener('start', () => { orbit.autoRotate = false; });
+const modelHome = () => { const k = camera.aspect < 1 ? 1.95 : 1; return new THREE.Vector3(mx(640) - 7.5 * k, 15.5 * k, mz(490) + 13.5 * k); };
+let savedOrbit = null, walkHintShown = false;
+const walkFov = () => camera.aspect < 1 ? 76 : 64;
+function markMode(m) {
+  document.body.classList.toggle('model', m === 'model');
+  document.body.classList.toggle('touring', m === 'tour');
+  document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+}
+function setMode(m, { instant = false } = {}) {
+  if (m === mode && !instant) return;
+  const prev = mode; mode = m; markMode(m); orbit.enabled = false;
+  if (m === 'model') {
+    const pos = savedOrbit || modelHome(); const q = quatLook(pos, orbit.target);
+    const done = () => { camera.position.copy(pos); camera.fov = 38; camera.updateProjectionMatrix(); orbit.update(); orbit.enabled = true; };
+    if (instant) { camera.quaternion.copy(q); done(); return; }
+    flyTo(pos, q, 38, prev === 'walk' ? 1.9 : 1.2, 'up', done);
+  } else if (m === 'walk') {
+    if (prev === 'model') savedOrbit = camera.position.clone();
+    snapView();
+    flyTo(eyePos(), eyeQuat(), walkFov(), prev === 'model' ? 2.1 : 1.2, 'down', () => {
+      if (!walkHintShown) {
+        walkHintShown = true;
+        hint.textContent = isTouch ? 'Σύρετε για να κοιτάξετε · Χειριστήριο κάτω αριστερά · Πατήστε στο δάπεδο για να πάτε εκεί'
+          : 'Σύρετε για να κοιτάξετε · W A S D για κίνηση · Κλικ στο δάπεδο για να πάτε εκεί';
+        showHint(5500);
+      }
+    });
+  }
+}
+document.querySelectorAll('.mode button').forEach(b => b.onclick = () => { if (mode === 'tour') stopTour(false); setMode(b.dataset.mode); });
+
+/* ------------------------------------------------------------------ */
+/* input: drag-look with inertia, joystick, tap-to-walk, keyboard      */
 /* ------------------------------------------------------------------ */
 const keys = {};
-addEventListener('keydown', e => { keys[e.code] = true; });
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'Space' && mode === 'tour') { tourPause(!tour.paused); e.preventDefault(); } if (e.code === 'Escape' && mode === 'tour') stopTour(true); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
 const joyEl = document.getElementById('joy'), joyKnob = joyEl.firstElementChild;
@@ -793,21 +846,24 @@ const pointers = new Map();
 const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
 const tapring = document.getElementById('tapring');
 const hint = document.getElementById('hint');
+let hintTimer = 0;
 function hideHint() { hint.classList.add('off'); }
-setTimeout(hideHint, 6000);
+function showHint(ms) { hint.classList.remove('off'); clearTimeout(hintTimer); hintTimer = setTimeout(hideHint, ms); }
 
 canvas.addEventListener('pointerdown', e => {
-  if (mode !== 'walk') return;
+  if (mode === 'tour') { pointers.set(e.pointerId, { t: performance.now(), moved: 0, lx: e.clientX, ly: e.clientY, tour: true }); return; }
+  if (mode !== 'walk' || camFly) return;
   canvas.setPointerCapture(e.pointerId);
-  const p = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), moved: 0, joy: false };
+  const p = { id: e.pointerId, lx: e.clientX, ly: e.clientY, t: performance.now(), lt: performance.now(), moved: 0, joy: false, vy: 0, vp: 0 };
   if (e.pointerType === 'touch' && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.35 && joy.id === null) {
     p.joy = true; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0;
     joyEl.style.display = 'block'; joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px'; joyKnob.style.transform = '';
   }
+  yawVel = pitchVel = 0;
   pointers.set(e.pointerId, p); hideHint();
 });
 canvas.addEventListener('pointermove', e => {
-  const p = pointers.get(e.pointerId); if (!p || mode !== 'walk') return;
+  const p = pointers.get(e.pointerId); if (!p || p.tour || mode !== 'walk') return;
   const dx = e.clientX - p.lx, dy = e.clientY - p.ly; p.lx = e.clientX; p.ly = e.clientY;
   p.moved += Math.abs(dx) + Math.abs(dy);
   if (p.joy) {
@@ -815,15 +871,17 @@ canvas.addEventListener('pointermove', e => {
     if (l > m) { jx *= m / l; jy *= m / l; }
     joy.x = jx / m; joy.y = jy / m; joyKnob.style.transform = `translate(${jx}px,${jy}px)`;
   } else {
-    const k = e.pointerType === 'touch' ? 0.0055 : 0.0038;
-    yaw += dx * k; pitch += dy * k;   // drag the world: natural on touch
-    pitch = Math.max(-1.25, Math.min(1.1, pitch));
-    glide = null;
+    const k = e.pointerType === 'touch' ? 0.0052 : 0.0034;
+    const now = performance.now(), dts = Math.max(8, now - p.lt) / 1000; p.lt = now;
+    yaw += dx * k; pitch = Math.max(-1.2, Math.min(1.05, pitch + dy * k));
+    p.vy = p.vy * 0.6 + (dx * k / dts) * 0.4; p.vp = p.vp * 0.6 + (dy * k / dts) * 0.4;
   }
 });
 function endPointer(e) {
   const p = pointers.get(e.pointerId); if (!p) return; pointers.delete(e.pointerId);
+  if (p.tour) { if (p.moved < 9 && performance.now() - p.t < 400) tourPause(!tour.paused); return; }
   if (p.joy) { joy.id = null; joy.x = joy.y = 0; joyEl.style.display = 'none'; if (p.moved > 8) return; }
+  if (!p.joy && performance.now() - p.lt < 60) { yawVel = THREE.MathUtils.clamp(p.vy, -4, 4); pitchVel = THREE.MathUtils.clamp(p.vp, -3, 3); }
   if (p.moved < 9 && performance.now() - p.t < 400) tapWalk(e.clientX, e.clientY);
 }
 canvas.addEventListener('pointerup', endPointer);
@@ -832,9 +890,9 @@ canvas.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); if
 function tapWalk(cx, cy) {
   ndc.set(cx / innerWidth * 2 - 1, -cy / innerHeight * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects([...walkSurfaces, ...world.children.filter(o => o.isMesh && !walkSurfaces.includes(o))], false)[0];
+  const hit = ray.intersectObjects(world.children.filter(o => o.isMesh), false)[0];
   if (!hit || !walkSurfaces.includes(hit.object)) return;
-  walkTarget = new THREE.Vector2(hit.point.x, hit.point.z); glide = null;
+  walkTarget = new THREE.Vector2(hit.point.x, hit.point.z);
   tapring.style.left = cx + 'px'; tapring.style.top = cy + 'px';
   tapring.classList.remove('go'); void tapring.offsetWidth; tapring.classList.add('go');
 }
@@ -852,11 +910,10 @@ function drawMinimap() {
   mctx.fillStyle = 'rgba(43,40,36,.82)';
   for (const c of colliders) { mctx.beginPath(); c.pts.forEach(([x, z], i) => { const [a, b] = P(x, z); i ? mctx.lineTo(a, b) : mctx.moveTo(a, b); }); mctx.closePath(); mctx.fill(); }
   const [px, py] = P(player.x, player.y);
-  const fx = -Math.sin(yaw), fz = -Math.cos(yaw), ang = Math.atan2(fz, fx);
+  const fx = -Math.sin(cyaw), fz = -Math.cos(cyaw), ang = Math.atan2(fz, fx);
   const grd = mctx.createRadialGradient(px, py, 0, px, py, 26); grd.addColorStop(0, 'rgba(201,150,80,.55)'); grd.addColorStop(1, 'rgba(201,150,80,0)');
   mctx.fillStyle = grd; mctx.beginPath(); mctx.moveTo(px, py); mctx.arc(px, py, 26, ang - 0.6, ang + 0.6); mctx.closePath(); mctx.fill();
   mctx.fillStyle = '#c08a45'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 1.5; mctx.beginPath(); mctx.arc(px, py, 4, 0, 7); mctx.fill(); mctx.stroke();
-  // north
   const nx = W - 14, ny = 14; mctx.strokeStyle = 'rgba(43,40,36,.7)'; mctx.lineWidth = 1.2;
   mctx.beginPath(); mctx.moveTo(nx - NORTH.x * 8, ny - NORTH.y * 8); mctx.lineTo(nx + NORTH.x * 8, ny + NORTH.y * 8); mctx.stroke();
   mctx.fillStyle = 'rgba(43,40,36,.85)'; mctx.font = '600 8px system-ui'; mctx.textAlign = 'center'; mctx.fillText('Β', nx + NORTH.x * 8 - 8, ny + NORTH.y * 8 + 2);
@@ -866,7 +923,7 @@ mm.addEventListener('pointerup', e => {
   const r = mm.getBoundingClientRect(); const { sc, ox, oy } = mm._P || {}; if (!sc) return;
   const x = ((e.clientX - r.left - ox) / sc + MMB.x0 - OX) / S, z = ((e.clientY - r.top - oy) / sc + MMB.y0 - OY) / S;
   const p = resolve(new THREE.Vector2(x, z));
-  fadeTo(() => { player.copy(p); walkTarget = null; });
+  fadeTo(() => { player.copy(p); snapView(); walkTarget = null; });
 });
 
 /* sun UI */
@@ -882,16 +939,136 @@ let playing = false; const playBtn = document.getElementById('play');
 playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? '❚❚ Παύση' : '▶ Μέρα'; if (playing && state.hour > 20.5) state.hour = 6; };
 
 /* ------------------------------------------------------------------ */
-/* loop                                                                */
+/* the presentation: a scripted camera through the plan                */
+/* ------------------------------------------------------------------ */
+const E = 1.55;
+const SHOTS = [
+  { type: 'orbit', dur: 10, blend: 2.4, a: [-78, -32], e: [52, 43], d: [31, 22.5], card: 'title', easeIn: true },
+  { type: 'orbit', dur: 8, a: [-32, 8], e: [43, 64], d: [22.5, 17.5], cap: { k: 'Κάτοψη', t: 'Β΄ όροφος', s: `Καθαρό εμβαδόν ${fmtA(NET)} · εξώστες ${fmtA(AREA.b3 + AREA.b4)}` } },
+  { type: 'path', dur: 6.5, blend: 2.4, pts: [[640, 612, 9], [622, 612, 4.4], [600, 615, E]], look: [[700, 600, 0], [735, 622, 0.5], [770, 652, 0.95]], cap: null, easeOut: true },
+  { type: 'path', dur: 8.5, pts: [[600, 615, E], [592, 580, E], [604, 545, E]], look: [[770, 652, 0.95], [745, 560, 1.0], [640, 432, 1.15]], cap: { k: '01', t: 'Αναμονή · Υποδοχή', s: 'Ενιαίος χώρος με γωνιακό καναπέ στο έρκερ', a: AREA.waiting } },
+  { type: 'path', dur: 7, pts: [[604, 545, E], [690, 548, E], [772, 520, E]], look: [[640, 432, 1.15], [632, 428, 1.0], [600, 412, 1.2]], cap: { k: '01', t: 'Υποδοχή', s: 'Πάγκος με δρύινες περσίδες · είσοδος από το κλιμακοστάσιο' } },
+  { type: 'path', dur: 8, pts: [[772, 520, E], [680, 515, E], [592, 500, E], [540, 478, E], [528, 450, E], [524, 420, E], [520, 397, E]], look: [[640, 440, 1.3], [560, 472, 1.5], [530, 452, 1.5], [526, 402, 1.5], [480, 352, 1.4], [410, 342, 1.3], [355, 350, 1.25]], cap: null },
+  { type: 'path', dur: 7.5, pts: [[520, 397, E], [526, 352, E], [536, 314, E]], look: [[355, 350, 1.25], [340, 335, 1.2], [345, 380, 1.0]], cap: { k: '02', t: 'Γραφείο', s: 'Έξοδος στον εξώστη 4 · ιδιωτικό λουτρό', a: AREA.office } },
+  { type: 'path', dur: 4, pts: [[536, 314, E], [566, 312, E], [600, 310, E]], look: [[450, 300, 1.3], [640, 312, 1.4], [745, 292, 1.2]], cap: null },
+  { type: 'path', dur: 6, pts: [[600, 310, E], [612, 300, E]], look: [[745, 292, 1.2], [700, 330, 1.15]], cap: { k: '03', t: 'Λουτρό', s: 'Επιτοίχια λεκάνη · ντουζιέρα με γυάλινο διαχωριστικό', a: AREA.bath } },
+  { type: 'path', dur: 9, pts: [[612, 300, E], [592, 314, E], [552, 350, E], [530, 410, E], [526, 452, E], [515, 482, E], [485, 484, E], [455, 505, E], [440, 522, E]], look: [[560, 318, 1.4], [530, 400, 1.4], [526, 462, 1.4], [520, 492, 1.4], [470, 487, 1.4], [420, 512, 1.3], [380, 560, 1.1], [356, 590, 1.0]], cap: null },
+  { type: 'path', dur: 7.5, pts: [[440, 522, E], [470, 548, E], [472, 600, E]], look: [[356, 590, 1.0], [352, 566, 0.9], [420, 692, 1.1]], cap: { k: '04', t: 'Εξεταστήριο', s: 'Συρόμενη επικοινωνία με το γραφείο · έξοδος στον εξώστη', a: AREA.exam } },
+  { type: 'path', dur: 6.5, pts: [[472, 600, E], [462, 645, E], [462, 690, E], [498, 715, E], [540, 738, E]], look: [[460, 692, 1.3], [462, 742, 1.2], [480, 830, 1.0], [400, 780, 1.1], [300, 690, 1.3]], cap: null },
+  { type: 'path', dur: 7, pts: [[540, 738, E], [585, 742, E]], look: [[300, 690, 1.3], [250, 790, 1.05]], cap: { k: '05', t: 'Εξώστης 3', s: 'Περιμετρικός εξώστης με γυάλινο κιγκλίδωμα', a: AREA.b3 }, dipOut: true },
+  { type: 'orbit', dur: 10, a: [18, 52], e: [50, 41], d: [20, 25], cap: null, card: 'end', easeOut: true },
+];
+const TOUR_LEN = SHOTS.reduce((s, x) => s + x.dur, 0);
+SHOTS.forEach(sh => {
+  if (sh.type !== 'path') return;
+  const v = ([x, y, h]) => new THREE.Vector3(mx(x), h, mz(y));
+  sh.pc = new THREE.CatmullRomCurve3(sh.pts.map(v), false, 'centripetal');
+  sh.lc = new THREE.CatmullRomCurve3(sh.look.map(v), false, 'centripetal');
+});
+const ORBIT_T = new THREE.Vector3(mx(640), 0.6, mz(490));
+function shotPose(sh, t) {
+  let u = t;
+  if (sh.easeIn && sh.easeOut) u = ease(t); else if (sh.easeIn) u = t * t * (3 - 2 * t) * 0.5 + t * 0.5; else if (sh.easeOut) u = 1 - (1 - t) ** 2;
+  if (sh.type === 'orbit') {
+    const k = camera.aspect < 1 ? 1.7 : 1;
+    const a = THREE.MathUtils.degToRad(sh.a[0] + (sh.a[1] - sh.a[0]) * u), el = THREE.MathUtils.degToRad(sh.e[0] + (sh.e[1] - sh.e[0]) * u), d = (sh.d[0] + (sh.d[1] - sh.d[0]) * u) * k;
+    const pos = new THREE.Vector3(Math.sin(a) * Math.cos(el) * d, Math.sin(el) * d, Math.cos(a) * Math.cos(el) * d).add(ORBIT_T);
+    return { pos, quat: quatLook(pos, ORBIT_T), fov: 38 };
+  }
+  const pos = sh.pc.getPointAt(u), tgt = sh.lc.getPointAt(u);
+  return { pos, quat: quatLook(pos, tgt), fov: camera.aspect < 1 ? 74 : 60 };
+}
+const tour = { i: 0, t: 0, el: 0, paused: false, from: null };
+const tourHud = document.getElementById('tourHud'), capEl = document.getElementById('caption');
+const capK = document.getElementById('capK'), capT = document.getElementById('capT'), capS = document.getElementById('capS'), capA = document.getElementById('capA');
+const tProg = document.getElementById('tProg'), tPause = document.getElementById('tPause');
+function setCaption(c) {
+  if (c === undefined) return;
+  capEl.classList.remove('in');
+  if (!c) return;
+  setTimeout(() => {
+    capK.textContent = c.k; capT.textContent = c.t; capS.textContent = c.s; capA.textContent = c.a ? fmtA(c.a) : '';
+    capEl.classList.add('in');
+  }, 380);
+}
+function enterShot(i) {
+  tour.i = i; tour.t = 0;
+  const sh = SHOTS[i];
+  tour.from = sh.blend ? { pos: camera.position.clone(), quat: camera.quaternion.clone(), fov: camera.fov } : null;
+  setCaption(sh.cap);
+  if (sh.card === 'title') showCard('title'); else if (sh.card === 'end') setTimeout(() => showCard('end'), 2500); else hideCard();
+  fader.classList.remove('on');
+}
+function startTour() {
+  hideCard(true); hideHint(); sunPanel.hidden = true;
+  if (mode === 'walk') savedOrbit = null;
+  orbit.enabled = false; orbit.autoRotate = false; camFly = null;
+  mode = 'tour'; markMode('tour');
+  // make sure there is daylight to show
+  const [y, m, d] = dayParts(); const hh = Math.floor(state.hour);
+  if (solar(new Date(Date.UTC(y, m, d, hh - athensOffset(y, m, d), (state.hour - hh) * 60))).el < 0.12) { state.hour = 9.5; hourIn.value = 9.5; updateSun(); }
+  tour.el = 0; tourPause(false);
+  enterShot(0);
+}
+function tourPause(p) {
+  tour.paused = p; tPause.textContent = p ? '▶' : '❚❚'; tPause.setAttribute('aria-label', p ? 'Συνέχεια' : 'Παύση');
+  tourHud.classList.toggle('paused', p);
+}
+function stopTour(toModel = true) {
+  if (mode !== 'tour') return;
+  capEl.classList.remove('in'); fader.classList.remove('on');
+  mode = 'none';
+  if (toModel) { savedOrbit = camera.position.y > 5 ? camera.position.clone() : null; setMode('model'); }
+}
+function updateTour(dt) {
+  const sh = SHOTS[tour.i];
+  if (!tour.paused) { tour.t += dt; tour.el += dt; }
+  const t = Math.min(1, tour.t / sh.dur);
+  let { pos, quat, fov } = shotPose(sh, t);
+  if (tour.from && sh.blend) {
+    const b = Math.min(1, tour.t / sh.blend), e = ease(b);
+    pos = tour.from.pos.clone().lerp(pos, e); quat = tour.from.quat.clone().slerp(quat, e); fov = tour.from.fov + (fov - tour.from.fov) * e;
+  }
+  camera.position.copy(pos); camera.quaternion.copy(quat);
+  if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  if (sh.card === 'title' && tour.t > sh.dur - 2.2) hideCard();
+  if (sh.dipOut && tour.t > sh.dur - 0.45) fader.classList.add('on');
+  tProg.style.transform = `scaleX(${Math.min(1, tour.el / TOUR_LEN)})`;
+  if (tour.t >= sh.dur) {
+    if (tour.i + 1 < SHOTS.length) enterShot(tour.i + 1);
+    else { savedOrbit = camera.position.clone(); mode = 'none'; capEl.classList.remove('in'); setMode('model'); orbit.autoRotate = true; }
+  }
+}
+tPause.onclick = () => tourPause(!tour.paused);
+document.getElementById('tExit').onclick = () => { hideCard(); stopTour(true); };
+document.getElementById('playTour').onclick = startTour;
+
+/* cards: start / title / end */
+const card = document.getElementById('card');
+const cardPlay = document.getElementById('cardPlay'), cardExplore = document.getElementById('cardExplore');
+function showCard(kind) {
+  card.dataset.kind = kind; document.body.classList.toggle('carding', kind !== 'title');
+  cardPlay.textContent = kind === 'end' ? '↻ Ξανά' : '▶ Παρουσίαση';
+  cardExplore.textContent = kind === 'end' ? 'Ελεύθερη περιήγηση' : 'Εξερεύνηση'; card.hidden = false; requestAnimationFrame(() => card.classList.add('show')); }
+function hideCard(now) { card.classList.remove('show'); document.body.classList.remove('carding'); if (now) card.hidden = true; else setTimeout(() => { if (!card.classList.contains('show')) card.hidden = true; }, 900); }
+document.getElementById('cardMeta').textContent = `Καθαρό εμβαδόν ${fmtA(NET)} · εξώστες ${fmtA(AREA.b3 + AREA.b4)}`;
+cardPlay.onclick = startTour;
+cardExplore.onclick = () => {
+  hideCard(); if (mode === 'none' || mode === 'tour') { mode = 'none'; setMode('model'); }
+  hint.textContent = 'Επιλέξτε έναν χώρο για να μπείτε · ή πατήστε Παρουσίαση'; showHint(5000);
+};
+
+/* ------------------------------------------------------------------ */
+/* startup                                                             */
 /* ------------------------------------------------------------------ */
 addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight;
-  if (mode === 'walk') fitFov(); camera.updateProjectionMatrix();
+  if (mode === 'walk' && !camFly) camera.fov = walkFov(); camera.updateProjectionMatrix();
 });
-camera.aspect = innerWidth / innerHeight; fitFov();
-goRoom(ROOMS[0], true);
-setMode('model');
-window.app = { goRoom, ROOMS, state, updateSun, setMode, player, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, set pitch(v) { pitch = v; } };
+camera.aspect = innerWidth / innerHeight;
+player.set(mx(600), mz(500)); lookAtPlan(760, 680); snapView();
+mode = 'none'; setMode('model', { instant: true }); orbit.autoRotate = true;
+window.app = { goRoom, ROOMS, state, updateSun, setMode, startTour, AREA, seek: (i, f = 0.5) => { enterShot(i); tour.t = SHOTS[i].dur * f; }, pause: p => tourPause(p), get mode() { return mode; } };
 updateSun();
 
 /* ------------------------------------------------------------------ */
@@ -912,7 +1089,6 @@ gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings
 }
 composer.addPass(gtao);
 composer.addPass(new OutputPass());
-// adaptive quality: keep native resolution unless the frame rate really drops
 const perf = { frames: 0, t: 0, checks: 0 };
 function adaptQuality(dt) {
   if (perf.checks > 6) return;
@@ -927,48 +1103,54 @@ function adaptQuality(dt) {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* loop                                                                */
+/* ------------------------------------------------------------------ */
 const clock = new THREE.Clock();
 const v3 = new THREE.Vector3();
 let mmTick = 0, activeRoom = -1;
+function updateWalk(dt) {
+  let f = 0, s = 0;
+  if (keys.KeyW || keys.ArrowUp) f += 1; if (keys.KeyS || keys.ArrowDown) f -= 1;
+  if (keys.KeyD) s += 1; if (keys.KeyA) s -= 1;
+  if (keys.ArrowLeft) yaw += dt * 1.6; if (keys.ArrowRight) yaw -= dt * 1.6;
+  f -= joy.y; s += joy.x;
+  if (f || s) walkTarget = null;
+  const speed = keys.ShiftLeft ? 2.4 : 1.35;
+  const fx = -Math.sin(cyaw), fz = -Math.cos(cyaw), rx = Math.cos(cyaw), rz = -Math.sin(cyaw);
+  let vx = (fx * f + rx * s) * speed, vz = (fz * f + rz * s) * speed;
+  if (walkTarget) {
+    const dx = walkTarget.x - player.x, dz = walkTarget.y - player.y, d = Math.hypot(dx, dz);
+    if (d < 0.05) walkTarget = null;
+    else { const sp = Math.min(1.5, d * 1.6 + 0.15); vx = dx / d * sp; vz = dz / d * sp; }
+  }
+  // velocity eases in and out instead of starting and stopping dead
+  const kv = damp(walkTarget ? 5 : 7, dt); vel.x += (vx - vel.x) * kv; vel.y += (vz - vel.y) * kv;
+  if (vel.lengthSq() > 1e-6) {
+    const before = player.clone();
+    player.x += vel.x * dt; player.y += vel.y * dt; resolve(player);
+    const moved = player.distanceTo(before) / dt;
+    if (walkTarget && moved < vel.length() * 0.25 && vel.length() > 0.3) walkTarget = null;   // blocked by a wall
+    if (moved < vel.length() * 0.9) vel.multiplyScalar(0.85);
+  }
+  // look inertia after a flick, then smooth the camera toward the target view
+  if (!pointers.size) { yaw += yawVel * dt; pitch = Math.max(-1.2, Math.min(1.05, pitch + pitchVel * dt)); yawVel *= Math.exp(-dt * 5); pitchVel *= Math.exp(-dt * 5); }
+  const kl = damp(isTouch ? 14 : 18, dt); cyaw += (yaw - cyaw) * kl; cpitch += (pitch - cpitch) * kl;
+  camera.position.set(player.x, EYE, player.y);
+  camera.rotation.set(cpitch, cyaw, 0);
+  if (++mmTick % 2 === 0) drawMinimap();
+  const px = player.x * S + OX, py = player.y * S + OY;
+  let best = -1; for (const i of [5, 4, 1, 0, 2, 3, 6, 7, 8]) { const a = ROOMS[i].area; if (px >= a[0] && px <= a[2] && py >= a[1] && py <= a[3]) { best = i; break; } }
+  if (best !== activeRoom) { ROOMS.forEach((r, i) => r.chip.classList.toggle('on', i === best)); activeRoom = best; }
+}
+let ceilState = null;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.05);
   if (playing) { state.hour += dt * 0.6; if (state.hour >= 20.8) { playing = false; playBtn.textContent = '▶ Μέρα'; } hourIn.value = state.hour; updateSun(); }
-  if (mode === 'walk') {
-    // movement input
-    let f = 0, s = 0;
-    if (keys.KeyW || keys.ArrowUp) f += 1; if (keys.KeyS || keys.ArrowDown) f -= 1;
-    if (keys.KeyD) s += 1; if (keys.KeyA) s -= 1;
-    if (keys.ArrowLeft) yaw += dt * 1.8; if (keys.ArrowRight) yaw -= dt * 1.8;
-    f -= joy.y; s += joy.x;
-    const speed = (keys.ShiftLeft ? 2.6 : 1.45);
-    if (f || s) { glide = null; walkTarget = null; }
-    const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
-    let vx = (fx * f + rx * s) * speed, vz = (fz * f + rz * s) * speed;
-    if (walkTarget) {
-      const dx = walkTarget.x - player.x, dz = walkTarget.y - player.y, d = Math.hypot(dx, dz);
-      if (d < 0.08) walkTarget = null;
-      else { const sp = Math.min(1.9, d * 2.2 + 0.4); vx = dx / d * sp; vz = dz / d * sp; }
-    }
-    if (glide) {
-      glide.t = Math.min(1, glide.t + dt / 1.1); const e = glide.t < 0.5 ? 2 * glide.t ** 2 : 1 - (-2 * glide.t + 2) ** 2 / 2;
-      player.lerpVectors(glide.from, glide.to, e); yaw = glide.fy + (glide.ty - glide.fy) * e;
-      if (glide.look) pitch += (-0.05 - pitch) * 0.1;
-      if (glide.t >= 1) glide = null;
-    } else if (vx || vz) {
-      const before = player.clone();
-      player.x += vx * dt; player.y += vz * dt; resolve(player);
-      if (walkTarget && player.distanceTo(before) < Math.hypot(vx, vz) * dt * 0.2) walkTarget = null;  // blocked
-    }
-    const bob = (vx || vz) && !glide ? Math.sin(performance.now() / 160) * 0.012 : 0;
-    camera.position.set(player.x, EYE + bob, player.y);
-    camera.rotation.set(pitch, yaw, 0);
-    if (++mmTick % 2 === 0) drawMinimap();
-    // which room are we in — highlight the chip
-    const px = player.x * S + OX, py = player.y * S + OY;
-    const order = [5, 4, 1, 0, 2, 3, 6, 7, 8];
-    let best = -1; for (const i of order) { const a = ROOMS[i].area; if (px >= a[0] && px <= a[2] && py >= a[1] && py <= a[3]) { best = i; break; } }
-    if (best !== activeRoom) { ROOMS.forEach((r, i) => r.chip.classList.toggle('on', i === best)); activeRoom = best; }
-  } else {
+  if (camFly) updateFly(dt);
+  else if (mode === 'tour') updateTour(dt);
+  else if (mode === 'walk') updateWalk(dt);
+  else if (mode === 'model') {
     orbit.update();
     for (const r of ROOMS) {
       v3.set(mx(r.label[0]), 1.0, mz(r.label[1])).project(camera);
@@ -976,9 +1158,16 @@ function frame() {
       r.tag.style.opacity = v3.z < 1 ? 1 : 0;
     }
   }
+  // the ceiling and upper floors exist only while the camera is below them
+  const c = camera.position.y < H;
+  if (c !== ceilState) { ceilState = c; ceilingGroup.visible = c; renderer.shadowMap.needsUpdate = true; }
+  streetTrees.visible = camera.position.y < 5;
   composer.render(dt);
   if (!document.hidden) adaptQuality(dt);
   requestAnimationFrame(frame);
 }
 renderer.compile(scene, camera);
-requestAnimationFrame(() => { frame(); setTimeout(() => document.getElementById('loader').classList.add('done'), 250); });
+requestAnimationFrame(() => {
+  frame();
+  setTimeout(() => { document.getElementById('loader').classList.add('done'); showCard('start'); }, 350);
+});

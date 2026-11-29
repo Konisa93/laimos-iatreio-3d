@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#efe9e1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Ιατρείο · Β΄ Όροφος — Παναγή Κυριακού 12, Μαρούσι</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three.module.min.js",
@@ -17,10 +17,11 @@
 <body class="model">
 <canvas id="scene"></canvas>
 
-<div id="loader"><div class="ld-title">ΙΑΤΡΕΙΟ <span>/</span> Β΄ ΟΡΟΦΟΣ</div><div class="ld-bar"><i></i></div></div>
+<div id="loader"><img class="ld-logo" src="assets/logo.png" alt="Laimos Construction &amp; Development"><div class="ld-bar"><i></i></div></div>
 
 <header class="hud-top">
   <div class="title">
+    <svg class="mark" viewBox="0 0 447 414" aria-hidden="true"><path d="M0 0h75v340h229v74H0z"/><path d="M149 0h298v414h-72V75H149z"/></svg>
     <h1>ΙΑΤΡΕΙΟ <span>/</span> Β΄ ΟΡΟΦΟΣ</h1>
     <p>Παναγή Κυριακού 12 · Μαρούσι</p>
   </div>
@@ -37,6 +38,10 @@
 <div class="hud-bottom">
   <nav id="rooms"></nav>
   <div id="sunbar">
+    <button id="playTour" class="pill primary">
+      <svg viewBox="0 0 24 24" width="13" height="13"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>
+      Παρουσίαση
+    </button>
     <button id="sunToggle" class="pill" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
       <span id="sunLabel">09:30</span>
@@ -62,11 +67,41 @@
   </div>
 </div>
 
+<div id="card" hidden data-kind="start">
+  <div class="card-in">
+    <img class="card-logo" src="assets/logo.png" alt="Laimos Construction &amp; Development">
+    <i class="card-rule"></i>
+    <h2>ΙΑΤΡΕΙΟ</h2>
+    <p class="card-sub">Β΄ όροφος · Παναγή Κυριακού 12 · Μαρούσι</p>
+    <p class="card-meta" id="cardMeta"></p>
+    <p class="card-slogan">From the ground up</p>
+    <div class="card-actions">
+      <button id="cardPlay" class="primary">▶ Παρουσίαση</button>
+      <button id="cardExplore">Εξερεύνηση</button>
+    </div>
+  </div>
+</div>
+
+<div id="tourHud">
+  <div id="caption">
+    <span class="cap-k" id="capK"></span>
+    <h3 id="capT"></h3>
+    <p id="capS"></p>
+    <p class="cap-a" id="capA"></p>
+  </div>
+  <div class="t-ctrl">
+    <button id="tPause" aria-label="Παύση">❚❚</button>
+    <button id="tExit" aria-label="Έξοδος από την παρουσίαση">✕</button>
+  </div>
+  <div class="t-bar"><i id="tProg"></i></div>
+  <div class="t-mark"><svg class="mark" viewBox="0 0 447 414" aria-hidden="true"><path d="M0 0h75v340h229v74H0z"/><path d="M149 0h298v414h-72V75H149z"/></svg><span>LAIMOS</span></div>
+</div>
+
 <div id="fader"></div>
 <div id="joy"><i></i></div>
 <div id="tapring"></div>
-<div id="hint">Επιλέξτε έναν χώρο για να μπείτε</div>
+<div id="hint" class="off">Επιλέξτε έναν χώρο για να μπείτε</div>
 
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

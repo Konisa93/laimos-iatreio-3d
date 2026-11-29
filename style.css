@@ -102,3 +102,61 @@ body:not(.model) #labels{display:none}
   #minimap{top:calc(56px + var(--sat));width:128px;height:98px}
   #hint{white-space:normal;text-align:center;width:max-content;max-width:80vw;border-radius:16px;line-height:1.45}
 }
+
+/* ---------- brand + presentation ---------- */
+.ld-logo{width:min(220px,56vw);height:auto;display:block;margin:0 auto;opacity:.9}
+.title{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.title .mark{grid-row:span 2;width:22px;height:21px;fill:var(--ink)}
+.pill.primary{background:var(--ink);color:#f6f2ec;border-color:var(--ink);letter-spacing:.1em;font-size:11px;text-transform:uppercase}
+.hud-top,.hud-bottom,#minimap,#labels{transition:opacity .6s ease}
+body.touring .hud-top .mode,body.touring #minimap,body.touring .hud-bottom,body.touring #labels,body.touring #hint{opacity:0;pointer-events:none}
+body.carding .hud-bottom,body.carding #minimap,body.carding #labels,body.carding .hud-top .mode{opacity:0;pointer-events:none}
+
+#card{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));
+  background:radial-gradient(ellipse at center,rgba(239,233,225,.9) 0%,rgba(239,233,225,.72) 46%,rgba(239,233,225,.18) 100%);
+  opacity:0;transition:opacity .9s ease;pointer-events:none}
+#card.show{opacity:1;pointer-events:auto}
+#card[data-kind="title"]{pointer-events:none}
+.card-in{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:520px;transform:translateY(10px);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+#card.show .card-in{transform:none}
+.card-logo{width:min(300px,64vw);height:auto}
+.card-rule{display:block;width:44px;height:1px;background:var(--ink);opacity:.35;margin:10px 0 4px}
+#card h2{margin:0;font-weight:300;font-size:clamp(26px,6vw,40px);letter-spacing:.42em;padding-left:.42em}
+.card-sub{margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5f584f}
+.card-meta{margin:2px 0 0;font-size:12px;color:var(--mute);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.card-slogan{margin:0;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);display:none}
+#card[data-kind="end"] .card-slogan{display:block}
+#card[data-kind="end"] .card-meta{display:none}
+.card-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+#card[data-kind="title"] .card-actions{visibility:hidden}
+.card-actions button{border:1px solid rgba(43,40,36,.25);background:rgba(255,255,255,.55);padding:12px 20px;border-radius:999px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.card-actions button.primary{background:var(--ink);color:#f6f2ec;border-color:var(--ink)}
+.card-actions button:focus-visible,.pill:focus-visible,#rooms button:focus-visible,.t-ctrl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+#tourHud{position:fixed;inset:0;z-index:12;pointer-events:none;opacity:0;transition:opacity .6s ease}
+body.touring #tourHud{opacity:1}
+#tourHud::before{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(to top,rgba(24,21,18,.55),rgba(24,21,18,0))}
+#caption{position:absolute;left:max(22px,env(safe-area-inset-left,0px));bottom:calc(38px + var(--sab));right:22px;color:#fbf8f3;
+  opacity:0;transform:translateY(10px);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+#caption.in{opacity:1;transform:none}
+.cap-k{font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.75;font-variant-numeric:tabular-nums}
+#caption h3{margin:6px 0 6px;font-weight:300;font-size:clamp(24px,5.4vw,40px);letter-spacing:.14em;text-transform:uppercase;text-wrap:balance}
+#caption p{margin:0;font-size:13px;letter-spacing:.03em;opacity:.88;max-width:46ch}
+#caption .cap-a{margin-top:8px;font-size:12px;letter-spacing:.12em;opacity:.95;font-variant-numeric:tabular-nums}
+.t-ctrl{position:absolute;top:calc(14px + var(--sat));right:calc(16px + var(--sar));display:flex;gap:8px;pointer-events:auto}
+.t-ctrl button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(30,27,24,.35);color:#fff;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13px;display:grid;place-items:center}
+.t-bar{position:absolute;left:0;right:0;bottom:var(--sab);height:3px;background:rgba(255,255,255,.18)}
+.t-bar i{display:block;height:100%;background:#f3e6cf;transform-origin:left;transform:scaleX(0)}
+.t-mark{position:absolute;right:calc(20px + var(--sar));bottom:calc(40px + var(--sab));display:flex;align-items:center;gap:8px;color:#fbf8f3;opacity:.85;
+  font-size:10px;letter-spacing:.32em}
+.t-mark .mark{width:16px;height:15px;fill:currentColor}
+#tourHud.paused #caption::after{content:"Σε παύση · πατήστε για συνέχεια";display:block;margin-top:10px;font-size:11px;letter-spacing:.1em;opacity:.7}
+@media (max-width:520px){
+  .t-mark span{display:none}
+  #caption{bottom:calc(30px + var(--sab))}
+  .card-actions button{padding:12px 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  #card,.card-in,#caption,#tourHud{transition:none}
+}

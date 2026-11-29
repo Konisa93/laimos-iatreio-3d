@@ -8,6 +8,9 @@ body = html.split('<body class="model">', 1)[1].split('</body>', 1)[0]
 body = re.sub(r'<script type="module" src="app.js[^"]*"></script>', '', body)
 title = re.search(r'<title>(.*?)</title>', html).group(1)
 cdn = 'https://cdn.jsdelivr.net/npm/three@0.170.0'
+import base64
+logo = 'data:image/png;base64,' + base64.b64encode((root / 'assets' / 'logo.png').read_bytes()).decode()
+body = body.replace('assets/logo.png', logo)
 out = f'''<meta charset="utf-8">
 <title>{title}</title>
 <meta name="theme-color" content="#efe9e1">
