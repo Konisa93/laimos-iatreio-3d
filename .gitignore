@@ -2,3 +2,5 @@ __pycache__/
 photos/
 ai-frames/
 /video/
+blueprint/out/
+blueprint/timeline.json

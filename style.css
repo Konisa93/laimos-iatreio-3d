@@ -168,7 +168,7 @@ a.pill{color:var(--ink);text-decoration:none}
 .media{position:fixed;inset:0;z-index:40;background:#14120f;color:#f3eee7}
 .media[hidden]{display:none}
 #mediaVideo:not([hidden]){display:grid;place-items:center}
-#mediaVideo video{height:100%;max-width:100%;aspect-ratio:9/16;background:#000}
+#mediaVideo video{width:100%;height:auto;max-height:100%;aspect-ratio:16/9;background:#000}
 .m-close{position:absolute;top:calc(14px + var(--sat));right:calc(16px + var(--sar));width:42px;height:42px;border-radius:50%;
   border:1px solid rgba(243,238,231,.5);background:rgba(28,26,23,.55);color:#fff;font-size:15px;z-index:2}
 #mediaGallery{overflow-y:auto;padding:calc(18px + var(--sat)) max(16px,var(--sar)) calc(24px + var(--sab)) max(16px,var(--sal))}
