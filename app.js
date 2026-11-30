@@ -118,7 +118,23 @@ function stoneTex(seed, base, grout, tileM, tilesPerTex, speck) {
     g.fillStyle = grout; for (let i = 0; i <= tilesPerTex; i++) { g.fillRect(i * t - 1.2, 0, 2.4, n); g.fillRect(0, i * t - 1.2, n, 2.4); }
   }, { repeat: 1 / (tileM * tilesPerTex) });
 }
-const bathTex = stoneTex(3, '#e5dfd6', 'rgba(170,160,148,.65)', 0.6, 4, 0.05);
+const bathTex = canvasTex(1024, (g, n) => {
+  const r = rng(77), tw = n / 2, th = n;            // two 60 x 120 cm tiles per texture
+  for (let i = 0; i < 2; i++) {
+    const c = new THREE.Color('#d8c6a8').offsetHSL((r() - 0.5) * 0.01, (r() - 0.5) * 0.04, (r() - 0.5) * 0.05);
+    g.fillStyle = '#' + c.getHexString(); g.fillRect(i * tw, 0, tw, th);
+    for (let k = 0; k < 26; k++) {                  // soft diagonal veins, like honed travertine / limestone
+      const x0 = i * tw + r() * tw, y0 = r() * th, a = 0.04 + r() * 0.1, ang = 1.2 + (r() - 0.5) * 0.5, len = 200 + r() * 500;
+      g.strokeStyle = r() > 0.45 ? `rgba(168,142,108,${a})` : `rgba(248,240,226,${a + 0.04})`; g.lineWidth = 1 + r() * 7;
+      g.beginPath(); g.moveTo(x0, y0);
+      for (let t = 0; t < len; t += 24) g.lineTo(x0 + Math.cos(ang) * t + Math.sin(t * 0.02 + k) * 8, y0 + Math.sin(ang) * t);
+      g.stroke();
+    }
+    for (let k = 0; k < 700; k++) { g.fillStyle = `rgba(140,118,92,${0.08 + r() * 0.18})`; g.beginPath(); g.ellipse(i * tw + r() * tw, r() * th, 0.8 + r() * 2.6, 0.5 + r() * 1.2, 0, 0, 7); g.fill(); }
+  }
+  g.fillStyle = 'rgba(236,226,210,.95)';           // 2 mm joints, slightly lighter than the stone
+  g.fillRect(0, 0, n, 2.2); g.fillRect(0, 0, 2.2, n); g.fillRect(tw - 1.1, 0, 2.2, n);
+}, { repeat: 1 / 1.2 });
 const paverTex = stoneTex(5, '#d8d0c3', 'rgba(150,140,128,.7)', 0.6, 4, 0.07);
 // travertine: warm beige with soft horizontal veins and small pores
 const travTex = canvasTex(1024, (g, n) => {
@@ -527,7 +543,7 @@ loungeChair(371, 410, 400, 360, 0.38, M.boucle); loungeChair(487, 410, 460, 360,
 box(426, 268, 581.4, 285.5, 0, 2.55, M.oak, { collide: true });
 for (let x = 426 + 31; x < 581; x += 31) box(x - 0.3, 285.4, x + 0.3, 285.7, 0.05, 2.5, M.oakDark, { cast: false });
 box(564.5, 343.6, 581.4, 446.4, 0, 2.1, M.oak, { collide: true });
-model('potted_plant_02', 345, 298, { height: 1.05, yaw: 0.6, collide: 0.28 });
+model('potted_plant_02', 345, 300, { height: 1.4, yaw: 0.6, collide: 0.32 });
 model('modern_ceiling_lamp_01', 430, 358, { height: 0.75, z: H - 0.75 });
 
 // ΕΞΕΤΑΣΤΗΡΙΟ — upholstered couch on an oak plinth, stool, cabinet with a vase, plant
@@ -537,7 +553,7 @@ rbox(336, 508, 371, 531, 0.6, 0.67, M.leather, 0.04);
 cyl(401, 584, 0.19, 0.19, 0.5, 0.58, M.boucle, 32); cyl(401, 584, 0.02, 0.02, 0.06, 0.5, M.brass, 8); cyl(401, 584, 0.2, 0.2, 0.0, 0.04, M.brass, 32);
 rbox(326.3, 470, 345, 497, 0, 0.82, M.oak, 0.01, { collide: true }); rbox(326.3, 470, 345.5, 497.5, 0.82, 0.85, M.travertine, 0.008);
 model('ceramic_vase_01', 336, 483, { height: 0.26, z: 0.85 });
-model('potted_plant_01', 350, 645, { height: 0.95, collide: 0.3 });
+model('potted_plant_02', 350, 642, { height: 1.35, yaw: 2.2, collide: 0.32 });
 
 // ΑΝΑΜΟΝΗ — L-shaped bouclé sofa built from real cushions, travertine table, poufs, armchair, fluted TV cabinet
 box(761, 530, 807, 704, 0, 0.12, M.oakDark); box(674, 659, 761, 704, 0, 0.12, M.oakDark);      // recessed plinth
@@ -563,7 +579,7 @@ addCollider(R(497, 540, 522, 632));
 box(496.4, 557, 498.5, 616, 0.98, 1.62, M.black);
 box(498.5, 558.5, 498.7, 614.5, 1.0, 1.6, M.screen, { cast: false });
 model('ceramic_vase_03', 509, 548, { height: 0.32, z: 0.62 });
-model('potted_plant_01', 509, 516, { height: 0.9, collide: 0.28 });
+model('potted_plant_01', 510, 515, { height: 1.15, collide: 0.34 });
 model('modern_ceiling_lamp_01', 710, 588, { height: 0.8, z: H - 0.8 });
 
 // ΥΠΟΔΟΧΗ — slatted oak counter with travertine top, chair, tall cabinetry behind
@@ -595,6 +611,16 @@ function wallToilet(xc, yWall) {
   addCollider(R(xc - w / 2 * S, yWall, xc + w / 2 * S, yWall + d * S));
 }
 
+// stone tiles to 2.4 m on every bathroom wall
+const tile = (poly) => prism(poly, 0.012, 2.4, M.bath);
+tile([[587.0, 257.6], [629.6, 254.9], [629.6, 256.6], [588.7, 259.2], [588.7, 292.2], [587.0, 292.2]]);
+tile([[629.6, 265.5], [658.0, 265.5], [658.0, 267.2], [629.6, 267.2]]);
+tile(R(656.3, 253.1, 658.0, 265.5));
+tile([[658.0, 253.1], [762.8, 246.6], [762.8, 248.3], [658.0, 254.8]]);
+tile(R(761.1, 248.3, 762.8, 338.6));
+tile(R(587.0, 338.6, 762.8, 340.3));
+tile(R(587.0, 337.4, 588.7, 338.6));
+
 // ΛΟΥΤΡΟ — floating oak vanity, travertine top, stone basin, brass tap, backlit mirror, WC, walk-in shower
 rbox(650, 314, 717, 340, 0.45, 0.82, M.oak, 0.01, { collide: true });
 box(650, 313.5, 717, 340, 0.82, 0.85, M.travertine);
@@ -616,7 +642,13 @@ box(598, 336.8, 640, 337.6, 1.0, 1.02, M.brass); box(598, 336.8, 640, 337.6, 1.2
 box(598, 335.2, 640, 336.8, 0.9, 1.19, M.linen, { cast: false });                     // folded towel
 
 // WC — toilet under the shaft, small basin in the L
-wallToilet(793, 268.8);
+tile(R(768.5, 268.8, 813.8, 270.5));             // WC: back wall under the shaft
+tile(R(768.5, 270.5, 770.2, 346.0));
+tile(R(734.4, 346.0, 768.5, 347.7));
+tile(R(734.4, 347.7, 736.1, 411.7));
+tile(R(736.1, 411.7, 768.5, 413.4));
+tile(R(814.9, 270.5, 816.6, 413.4));
+wallToilet(793, 270.5);
 rbox(734.4, 360, 750, 398, 0.76, 0.8, M.oak, 0.008, { collide: true });
 cyl(742, 379, 0.15, 0.11, 0.8, 0.94, M.travertine, 40);
 box(734.5, 377.5, 737.5, 380.5, 1.0, 1.02, M.brass);
@@ -629,7 +661,7 @@ box(914.2, 432.0, 915.0, 436.0, 1.05, 1.18, M.black, { cast: false });
 // balconies — olive trees, planter, daybed
 plant(268, 600, 1.35, 'olive', M.potDark);
 plant(600, 702, 1.1, 'olive', M.pot);
-model('potted_plant_02', 289, 285, { height: 0.9, collide: 0.25 });
+model('potted_plant_01', 289, 286, { height: 1.0, collide: 0.3 });
 box(300, 712, 320, 745, 0, 0.42, M.oak, { round: 0.02, collide: true });
 box(430, 715, 488, 745, 0, 0.3, M.teak, { round: 0.02, collide: true });
 rbox(436, 717, 482, 743, 0.3, 0.42, M.linen, 0.04);
