@@ -41,3 +41,15 @@ Photo quality: real photograph for an architecture magazine, not a 3D render, fu
 | view-16 | `Stair hall: a sculptural spiral staircase with floating light-oak steps and soft LED step lights around a white column, brushed-steel lift doors, a plaster wall light.` |
 
 **Cost:** 13 photos × 2 credits = **26 credits** at 2K (4K costs 4 per photo).
+
+---
+
+## Stairs (view-16) — use this prompt INSTEAD of the main prompt
+
+```
+Turn this reference image into a real, high-end interior photograph. Keep the space exactly as in the reference: an enclosed stair hall with solid plaster walls on every side, same corners, same ceiling, same lift door position, same camera position and angle. There are NO windows, NO glass and NO curtains anywhere in this space - do not add any. Do not add, remove or move any wall or opening.
+
+The space: a sculptural spiral staircase with floating light-oak steps and soft warm LED lights under each step, winding up around a smooth white plaster central column. Smooth warm-white plaster walls all around, wide-plank light oak floor, brushed-steel lift doors on the right, one minimal plaster wall light, warm hidden LED light along the ceiling edge.
+
+Photo quality: real photograph for an architecture magazine, not a 3D render, full-frame camera, 24 mm lens at eye level, straight vertical lines, very sharp and detailed, real textures of wood and plaster. No people, no text, no logos.
+```
