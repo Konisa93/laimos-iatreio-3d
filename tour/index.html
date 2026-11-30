@@ -123,7 +123,7 @@ button:focus-visible,a:focus-visible,.plan:focus-visible{outline:2px solid var(-
 </section>
 
 <div id="vid" aria-hidden="true">
-  <video id="vplayer" src="video/walkthrough.mp4" poster="video/poster.jpg" playsinline controls preload="none"></video>
+  <video id="vplayer" src="video/walkthrough.mp4?v=2" poster="video/poster.jpg" playsinline controls preload="none"></video>
   <button id="closeVideo" aria-label="Κλείσιμο βίντεο">✕</button>
 </div>
 
@@ -157,7 +157,7 @@ let cur = -1, timer = null;
 
 SHOTS.forEach((sh, i) => {
   const d = document.createElement('div'); d.className = 'slide';
-  d.innerHTML = `<div class="bg" style="background-image:url(img/${sh.src}-t.jpg)"></div><img alt="${sh.t}" ${i < 2 ? `src="img/${sh.src}.jpg"` : `data-src="img/${sh.src}.jpg"`}>`;
+  d.innerHTML = `<div class="bg" style="background-image:url(img/${sh.src}-t.jpg)"></div><img alt="${sh.t}" ${i < 2 ? `src="img/${sh.src}.jpg?v=2"` : `data-src="img/${sh.src}.jpg?v=2"`}>`;
   stage.appendChild(d); sh.el = d;
   $('dots').appendChild(document.createElement('i'));
 });
