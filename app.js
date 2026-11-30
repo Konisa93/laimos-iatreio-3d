@@ -10,6 +10,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* ------------------------------------------------------------------ */
 /* units                                                               */
@@ -119,6 +120,21 @@ function stoneTex(seed, base, grout, tileM, tilesPerTex, speck) {
 }
 const bathTex = stoneTex(3, '#e5dfd6', 'rgba(170,160,148,.65)', 0.6, 4, 0.05);
 const paverTex = stoneTex(5, '#d8d0c3', 'rgba(150,140,128,.7)', 0.6, 4, 0.07);
+// travertine: warm beige with soft horizontal veins and small pores
+const travTex = canvasTex(1024, (g, n) => {
+  const r = rng(21); g.fillStyle = '#ddd0bc'; g.fillRect(0, 0, n, n);
+  for (let k = 0; k < 70; k++) {
+    const y = r() * n, a = 0.05 + r() * 0.12; g.strokeStyle = r() > 0.5 ? `rgba(176,150,118,${a})` : `rgba(246,238,224,${a})`;
+    g.lineWidth = 2 + r() * 10; g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= n; x += 32) g.lineTo(x, y + Math.sin(x * 0.01 + k) * 6 + (r() - 0.5) * 3); g.stroke();
+  }
+  for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(150,128,100,${0.15 + r() * 0.25})`; g.beginPath(); g.ellipse(r() * n, r() * n, 1 + r() * 4, 0.6 + r() * 1.4, 0, 0, 7); g.fill(); }
+}, { repeat: 1 / 1.2 });
+// bouclé: tight loops as a bump map
+const boucleTex = canvasTex(512, (g, n) => {
+  const r = rng(33); g.fillStyle = '#808080'; g.fillRect(0, 0, n, n);
+  for (let k = 0; k < 9000; k++) { const x = r() * n, y = r() * n, rr = 2 + r() * 3.5; g.strokeStyle = `rgba(255,255,255,${0.25 + r() * 0.35})`; g.lineWidth = 1.4; g.beginPath(); g.arc(x, y, rr, 0, 7); g.stroke(); g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.arc(x, y, rr * 0.45, 0, 7); g.fill(); }
+}, { repeat: 1 / 0.12, srgb: false });
 const tvTex = canvasTex(512, (g, n) => {
   const sky = g.createLinearGradient(0, 0, 0, n * 0.62);
   sky.addColorStop(0, '#9fb7c9'); sky.addColorStop(0.7, '#f1cfa3'); sky.addColorStop(1, '#f6b878');
@@ -142,6 +158,14 @@ const M = {
   oak: new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.55, color: 0xffffff }),
   oakDark: new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.6, color: 0xb59a7e }),
   fabric: new THREE.MeshStandardMaterial({ color: 0xebe4d8, roughness: 1 }),
+  boucle: new THREE.MeshStandardMaterial({ color: 0xefe8dc, roughness: 1, bumpMap: boucleTex, bumpScale: 1.6 }),
+  boucle2: new THREE.MeshStandardMaterial({ color: 0xe1d6c4, roughness: 1, bumpMap: boucleTex, bumpScale: 1.6 }),
+  linen: new THREE.MeshStandardMaterial({ color: 0xd8cbb6, roughness: 1, bumpMap: boucleTex, bumpScale: 0.5 }),
+  travertine: new THREE.MeshStandardMaterial({ map: travTex, roughness: 0.55 }),
+  leatherTan: new THREE.MeshStandardMaterial({ color: 0xb8936a, roughness: 0.5 }),
+  teak: new THREE.MeshStandardMaterial({ map: oakTex, color: 0xa47a52, roughness: 0.75 }),
+  sheer: new THREE.MeshStandardMaterial({ color: 0xfbf8f2, roughness: 1, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }),
+  shadow: new THREE.MeshStandardMaterial({ color: 0x9c8f7e, roughness: 0.8 }),
   fabric2: new THREE.MeshStandardMaterial({ color: 0xdcd2c3, roughness: 1 }),
   leather: new THREE.MeshStandardMaterial({ color: 0xf4f1ec, roughness: 0.55 }),
   stone: new THREE.MeshStandardMaterial({ color: 0xe6dccd, roughness: 0.7 }),
@@ -466,110 +490,168 @@ function loungeChair(x, y, fx, fy, r = 0.38, mat = M.fabric) {
 }
 function pouf(x, y, r = 0.27) {
   const pts = [[0, 0], [r * 0.82, 0], [r * 0.97, 0.06], [r, 0.2], [r * 0.97, 0.36], [r * 0.82, 0.42], [0, 0.44]].map(([a, b]) => new THREE.Vector2(a, b));
-  const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), M.fabric);
+  const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), M.boucle);
   m.position.set(mx(x), 0, mz(y)); m.castShadow = m.receiveShadow = true; world.add(m);
   addCollider(Array.from({ length: 10 }, (_, i) => [x + r * S * Math.cos(i / 10 * 6.283), y + r * S * Math.sin(i / 10 * 6.283)]));
 }
 
-// ΓΡΑΦΕΙΟ — desk 1.60×0.90, chair, two armchairs, wardrobe wall, tall cabinet
-box(384, 333, 475, 384, 0.71, 0.75, M.oak, { round: 0.008 });
-box(386, 337, 390, 380, 0, 0.71, M.oak); box(469, 337, 473, 380, 0, 0.71, M.oak);
-box(392, 372, 467, 374, 0.25, 0.71, M.oakDark);
+// ---------------------------------------------------------------- real models (Poly Haven, CC0) and furniture rebuilt to the approved photos
+const gltfLoader = new GLTFLoader();
+const modelCache = {};
+const loadModel = id => (modelCache[id] ||= gltfLoader.loadAsync(`models/${id}.glb?v=1`).then(g => g.scene));
+function circleCollider(x, y, r) { const R0 = r * S, n = 12; addCollider(Array.from({ length: n }, (_, i) => [x + R0 * Math.cos(i / n * 6.283), y + R0 * Math.sin(i / n * 6.283)])); }
+// place a model by plan point; size by height or by its longest side; yaw turns its front (+z) toward the plan direction
+function model(id, x, y, { height, width, yaw = 0, z = 0, collide = 0, parent = world } = {}) {
+  if (collide) circleCollider(x, y, collide);
+  loadModel(id).then(src => {
+    const o = src.clone(true);
+    const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+    const k = height ? height / s.y : width ? width / Math.max(s.x, s.z) : 1;
+    o.scale.setScalar(k); o.position.set(-c.x * k, -b.min.y * k, -c.z * k);
+    const g = new THREE.Group(); g.add(o); g.rotation.y = yaw; g.position.set(mx(x), z, mz(y));
+    o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    parent.add(g); renderer.shadowMap.needsUpdate = true;
+  }).catch(e => console.warn('model', id, e));
+}
+const rbox = (x0, y0, x1, y1, b, t, mat, r = 0.05, opts = {}) => box(x0, y0, x1, y1, b, t, mat, { round: r, ...opts });
+
+// ΓΡΑΦΕΙΟ — oak desk with a travertine top, brass lamp, chair, two bouclé armchairs, wardrobe wall, tall cabinet
+rbox(386, 337, 473, 380, 0.0, 0.70, M.oak, 0.01);
+rbox(384, 333, 475, 384, 0.70, 0.745, M.travertine, 0.012);
 addCollider(R(384, 333, 475, 384));
-box(416, 344, 448, 346.5, 0.8, 1.15, M.black); box(430, 346.5, 434, 352, 0.75, 0.82, M.black);
-cyl(462, 345, 0.06, 0.06, 0.75, 0.76, M.brass); cyl(462, 345, 0.007, 0.007, 0.76, 1.1, M.brass, 8); cyl(462, 345, 0.03, 0.08, 1.1, 1.17, M.brass);
-box(418, 306, 441, 330, 0.42, 0.5, M.black, { round: 0.02 }); box(418, 304, 441, 308, 0.5, 1.0, M.black, { round: 0.02 });
+box(416, 344, 448, 346.5, 0.8, 1.15, M.black); box(430, 346.5, 434, 352, 0.745, 0.82, M.black);
+cyl(462, 345, 0.06, 0.06, 0.745, 0.755, M.brass); cyl(462, 345, 0.007, 0.007, 0.755, 1.1, M.brass, 8); cyl(462, 345, 0.03, 0.09, 1.1, 1.18, M.brass);
+rbox(418, 306, 441, 330, 0.42, 0.5, M.leatherTan, 0.03); rbox(418, 302, 441, 308, 0.5, 1.05, M.leatherTan, 0.03);
 cyl(429.5, 318, 0.025, 0.025, 0.1, 0.42, M.steel, 8); cyl(429.5, 318, 0.26, 0.26, 0.04, 0.07, M.steel, 5);
-loungeChair(371, 410, 400, 360); loungeChair(487, 410, 460, 360);
+loungeChair(371, 410, 400, 360, 0.38, M.boucle); loungeChair(487, 410, 460, 360, 0.38, M.boucle);
 box(426, 268, 581.4, 285.5, 0, 2.55, M.oak, { collide: true });
 for (let x = 426 + 31; x < 581; x += 31) box(x - 0.3, 285.4, x + 0.3, 285.7, 0.05, 2.5, M.oakDark, { cast: false });
 box(564.5, 343.6, 581.4, 446.4, 0, 2.1, M.oak, { collide: true });
-plant(345, 296, 1.15);
+model('potted_plant_02', 345, 298, { height: 1.05, yaw: 0.6, collide: 0.28 });
+model('modern_ceiling_lamp_01', 430, 358, { height: 0.75, z: H - 0.75 });
 
-// ΕΞΕΤΑΣΤΗΡΙΟ — examination couch, stool, side cabinet
-box(337, 509, 370, 609, 0.06, 0.48, M.oak, { round: 0.02, collide: true });
-box(335, 507, 372, 611, 0.48, 0.64, M.leather, { round: 0.05 });
-box(335, 507, 372, 527, 0.64, 0.72, M.leather, { round: 0.04 });
-cyl(401, 584, 0.19, 0.19, 0.52, 0.58, M.leather, 32); cyl(401, 584, 0.02, 0.02, 0.06, 0.52, M.steel, 8); cyl(401, 584, 0.2, 0.2, 0.0, 0.05, M.steel, 5);
-box(326.3, 470, 345, 497, 0, 0.85, M.oak, { collide: true });
-plant(350, 645, 1.05, 'leaf', M.potDark);
+// ΕΞΕΤΑΣΤΗΡΙΟ — upholstered couch on an oak plinth, stool, cabinet with a vase, plant
+rbox(339, 511, 368, 607, 0.06, 0.46, M.oak, 0.02, { collide: true });
+rbox(335, 507, 372, 611, 0.46, 0.6, M.leather, 0.05);
+rbox(336, 508, 371, 531, 0.6, 0.67, M.leather, 0.04);
+cyl(401, 584, 0.19, 0.19, 0.5, 0.58, M.boucle, 32); cyl(401, 584, 0.02, 0.02, 0.06, 0.5, M.brass, 8); cyl(401, 584, 0.2, 0.2, 0.0, 0.04, M.brass, 32);
+rbox(326.3, 470, 345, 497, 0, 0.82, M.oak, 0.01, { collide: true }); rbox(326.3, 470, 345.5, 497.5, 0.82, 0.85, M.travertine, 0.008);
+model('ceramic_vase_01', 336, 483, { height: 0.26, z: 0.85 });
+model('potted_plant_01', 350, 645, { height: 0.95, collide: 0.3 });
 
-// ΑΝΑΜΟΝΗ — L-sofa in the bay, coffee table, two poufs, armchair, TV wall
-const sofa = (x0, y0, x1, y1) => box(x0, y0, x1, y1, 0.08, 0.42, M.fabric, { round: 0.06 });
-box(760, 529, 808, 705, 0, 0.1, M.oakDark); box(673, 658, 760, 705, 0, 0.1, M.oakDark);
-sofa(758, 527, 810, 656); sofa(671, 656, 810, 707);
-box(797, 527, 810, 707, 0.4, 0.82, M.fabric2, { round: 0.06 });      // back along the east wall
-box(671, 694, 797, 707, 0.4, 0.82, M.fabric2, { round: 0.06 });      // back along the bay
-box(758, 527, 810, 540, 0.4, 0.62, M.fabric2, { round: 0.06 });      // arm
-box(671, 656, 684, 707, 0.4, 0.62, M.fabric2, { round: 0.06 });      // arm
-for (const [x, y] of [[783, 560], [783, 610], [700, 683], [740, 683]]) box(x - 9, y - 12, x + 9, y + 12, 0.4, 0.7, M.fabric2, { round: 0.07, cast: true });
+// ΑΝΑΜΟΝΗ — L-shaped bouclé sofa built from real cushions, travertine table, poufs, armchair, fluted TV cabinet
+box(761, 530, 807, 704, 0, 0.12, M.oakDark); box(674, 659, 761, 704, 0, 0.12, M.oakDark);      // recessed plinth
+rbox(758, 527, 810, 656, 0.12, 0.31, M.boucle2, 0.04); rbox(671, 656, 810, 707, 0.12, 0.31, M.boucle2, 0.04);   // upholstered base
+for (const [y0, y1] of [[540, 597], [598, 655]]) rbox(759, y0, 797, y1, 0.31, 0.45, M.boucle, 0.06);         // seat cushions
+for (const [x0, x1] of [[683, 739], [740, 796]]) rbox(x0, 657, x1, 695, 0.31, 0.45, M.boucle, 0.06);
+rbox(759, 656, 797, 695, 0.31, 0.45, M.boucle, 0.06);                                                         // corner seat
+for (const [y0, y1] of [[540, 597], [598, 655], [656, 707]]) rbox(797, y0, 810, y1, 0.31, 0.84, M.boucle, 0.07);  // back cushions
+for (const [x0, x1] of [[683, 739], [740, 796]]) rbox(x0, 695, x1, 707, 0.31, 0.84, M.boucle, 0.07);
+rbox(758, 527, 810, 540, 0.12, 0.62, M.boucle2, 0.06); rbox(671, 656, 683, 707, 0.12, 0.62, M.boucle2, 0.06);  // arms
+for (const [x, y, yaw, m] of [[790, 563, Math.PI / 2, M.linen], [790, 618, Math.PI / 2, M.boucle2], [710, 688, 0, M.linen], [765, 688, 0, M.boucle2]]) {
+  const p = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.44, 0.14, 4, 0.06), m);
+  p.position.set(mx(x), 0.66, mz(y)); p.rotation.set(-0.28, yaw, 0, 'YXZ'); p.castShadow = p.receiveShadow = true; world.add(p);
+}
 addCollider(R(758, 527, 810, 707)); addCollider(R(671, 656, 810, 707));
-box(687, 547, 733, 630, 0, 0.36, M.stone, { round: 0.06, collide: true });
-box(700, 575, 718, 600, 0.36, 0.38, M.oakDark, { round: 0.005 });
+cyl(710, 588, 0.2, 0.26, 0.0, 0.33, M.travertine, 48); cyl(710, 588, 0.44, 0.44, 0.33, 0.39, M.travertine, 64);   // round travertine table
+circleCollider(710, 588, 0.46);
+model('ceramic_vase_01', 702, 582, { height: 0.24, z: 0.39 });
 pouf(636, 561); pouf(636, 603);
-loungeChair(790, 497, 700, 560, 0.4, M.fabric2);
-box(497, 529, 519, 642, 0.12, 0.48, M.oak, { round: 0.01, collide: true });
-box(499, 531, 517, 640, 0.1, 0.12, M.led, { cast: false });
+loungeChair(790, 497, 700, 560, 0.4, M.boucle);
+model('modern_wooden_cabinet', 508, 586, { width: 1.7, yaw: Math.PI / 2 });                               // fluted TV cabinet
+addCollider(R(497, 540, 522, 632));
 box(496.4, 557, 498.5, 616, 0.98, 1.62, M.black);
 box(498.5, 558.5, 498.7, 614.5, 1.0, 1.6, M.screen, { cast: false });
-plant(508, 516, 0.95);
+model('ceramic_vase_03', 509, 548, { height: 0.32, z: 0.62 });
+model('potted_plant_01', 509, 516, { height: 0.9, collide: 0.28 });
+model('modern_ceiling_lamp_01', 710, 588, { height: 0.8, z: H - 0.8 });
 
-// ΥΠΟΔΟΧΗ — slatted oak desk, chair, tall cabinetry behind
-box(590, 415, 675, 449, 1.02, 1.07, M.oak, { round: 0.008 });
+// ΥΠΟΔΟΧΗ — slatted oak counter with travertine top, chair, tall cabinetry behind
+rbox(590, 415, 675, 449, 1.02, 1.07, M.travertine, 0.008);
 box(592, 417, 673, 446, 0, 1.02, M.oakDark);
 for (let x = 591; x < 675; x += 3.4) box(x, 446, x + 1.7, 449.5, 0.04, 1.0, M.oak, { cast: false });
 box(592, 449.4, 673, 449.6, 0.02, 0.04, M.led, { cast: false });
 box(592, 417, 673, 432, 0.74, 0.77, M.oak);
 addCollider(R(590, 415, 675, 450));
 box(620, 425, 646, 427, 1.07, 1.4, M.black); box(631, 427, 635, 431, 1.07, 1.12, M.black);
-box(620, 390, 646, 412, 0.42, 0.5, M.black, { round: 0.02 }); box(620, 388, 646, 392, 0.5, 0.95, M.black, { round: 0.02 });
+rbox(620, 390, 646, 412, 0.42, 0.5, M.leatherTan, 0.03); rbox(620, 386, 646, 392, 0.5, 0.95, M.leatherTan, 0.03);
 cyl(633, 401, 0.025, 0.025, 0.1, 0.42, M.steel, 8); cyl(633, 401, 0.25, 0.25, 0.04, 0.07, M.steel, 5);
 box(588, 346, 728.8, 364, 0, 0.9, M.oak, { collide: true });
-box(588, 346, 728.8, 363, 0.9, 0.93, M.stone);
+box(588, 346, 728.8, 363, 0.9, 0.93, M.travertine);
 box(588, 346, 728.8, 356, 1.5, 2.55, M.oak);
 box(588, 356, 728.8, 356.3, 1.48, 1.5, M.led, { cast: false });
+model('potted_plant_04', 662, 432, { height: 0.32, z: 1.07 });
+model('modern_ceiling_lamp_01', 632, 425, { height: 0.7, z: H - 0.7 });
 
-// ΛΟΥΤΡΟ — vanity, basin, mirror, wall-hung WC, walk-in shower
-box(650, 314, 717, 340, 0.45, 0.82, M.oak, { round: 0.01, collide: true });
-box(650, 314, 717, 340, 0.82, 0.85, M.white);
-box(670, 318, 697, 334, 0.85, 0.97, M.white, { round: 0.03 });
-cyl(683.5, 337, 0.012, 0.012, 0.97, 1.12, M.black, 8);
+// wall-hung WC: rounded rimless bowl, slim seat, flush plate in the wall (faces +plan y)
+function wallToilet(xc, yWall) {
+  const d = 0.54, w = 0.36, cz = mz(yWall) + d / 2;
+  const bowl = new THREE.Mesh(new RoundedBoxGeometry(w, 0.3, d, 6, 0.13), M.white);
+  bowl.position.set(mx(xc), 0.27, cz); bowl.castShadow = bowl.receiveShadow = true; world.add(bowl);
+  const seat = new THREE.Mesh(new RoundedBoxGeometry(w + 0.005, 0.035, d - 0.02, 4, 0.016), M.white);
+  seat.position.set(mx(xc), 0.435, cz + 0.01); seat.castShadow = true; world.add(seat);
+  const plate = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.16, 0.015, 3, 0.006), M.brass);
+  plate.position.set(mx(xc), 1.02, mz(yWall) + 0.008); world.add(plate);
+  addCollider(R(xc - w / 2 * S, yWall, xc + w / 2 * S, yWall + d * S));
+}
+
+// ΛΟΥΤΡΟ — floating oak vanity, travertine top, stone basin, brass tap, backlit mirror, WC, walk-in shower
+rbox(650, 314, 717, 340, 0.45, 0.82, M.oak, 0.01, { collide: true });
+box(650, 313.5, 717, 340, 0.82, 0.85, M.travertine);
+rbox(670, 318, 697, 334, 0.85, 0.98, M.travertine, 0.025);
+box(681.5, 333, 685.5, 339.7, 1.08, 1.1, M.brass); cyl(683.5, 339.2, 0.03, 0.03, 1.07, 1.11, M.brass, 24);
+box(653, 340.0, 714, 340.25, 1.02, 1.98, M.led, { cast: false });
 box(655, 339.6, 712, 340.2, 1.05, 1.95, M.mirror, { cast: false });
-box(676.5, 246, 697, 278, 0.28, 0.43, M.white, { round: 0.06, collide: true });
-box(675, 244.5, 698.5, 249.5, 0.43, 1.2, M.white);
-slab(723, 251, 723, 302, 0.012, 0.0, 2.0, M.glass); addCollider(R(721.5, 251, 724.5, 302));
-cyl(745, 270, 0.12, 0.12, 2.03, 2.05, M.brass, 24);
-box(723.5, 300, 762.5, 340.2, 0, 0.012, M.bath, { cast: false });
-// bathroom finish: stone tiles to 2.4 m on every wall, shower tray, rain-shower arm, towel rail
-const tile = (poly) => prism(poly, 0.012, 2.4, M.bath);
-tile([[587.0, 257.6], [629.6, 254.9], [629.6, 256.6], [588.7, 259.2], [588.7, 292.2], [587.0, 292.2]]);
-tile([[658.0, 253.1], [762.8, 246.6], [762.8, 248.3], [658.0, 254.8]]);
-tile(R(761.1, 248.3, 762.8, 338.6));
-tile(R(587.0, 338.6, 762.8, 340.3));
-tile(R(587.0, 337.4, 588.7, 338.6));
-box(724, 250, 761, 300, 0.012, 0.03, M.stone, { cast: false });
-cyl(752, 270, 0.012, 0.012, 2.05, 2.2, M.brass, 8);
-box(745, 265, 760, 275, 2.04, 2.06, M.brass);
-box(598, 336.8, 640, 337.6, 1.0, 1.02, M.brass); box(598, 336.8, 640, 337.6, 1.2, 1.22, M.brass);
+wallToilet(686.7, 252.6);
+slab(723, 251, 723, 302, 0.012, 0.03, 2.0, M.glass); addCollider(R(721.5, 251, 724.5, 302));
+box(722.3, 251, 723.7, 302, 0.03, 0.05, M.brass, { cast: false });                     // glass shoe
+box(723, 290, 761, 291, 1.98, 2.0, M.brass);                                          // stabiliser bar to the wall
+box(724, 250, 761, 300, 0.012, 0.03, M.travertine, { cast: false });                  // shower tray
+box(725, 251.5, 760, 253, 0.03, 0.033, M.brass, { cast: false });                    // linear drain
+cyl(745, 270, 0.13, 0.13, 2.04, 2.055, M.brass, 32); cyl(752, 270, 0.012, 0.012, 2.05, 2.2, M.brass, 8); box(745, 268.5, 761, 271.5, 2.05, 2.065, M.brass);
+cyl(760.6, 278, 0.08, 0.08, 1.05, 1.17, M.brass, 32).rotation.z = Math.PI / 2;      // mixer plate on the wall
+box(757, 276.5, 760, 279.5, 1.1, 1.12, M.brass);
+box(758.4, 262, 761.1, 290, 1.25, 1.6, M.shadow, { cast: false });                    // tiled niche
+box(598, 336.8, 640, 337.6, 1.0, 1.02, M.brass); box(598, 336.8, 640, 337.6, 1.2, 1.22, M.brass);   // towel rails
+box(598, 335.2, 640, 336.8, 0.9, 1.19, M.linen, { cast: false });                     // folded towel
 
-// WC — toilet under the shaft, basin in the L
-box(783, 270, 803, 300, 0.28, 0.43, M.white, { round: 0.06, collide: true });
-box(781, 268.8, 805, 273, 0.43, 1.2, M.white);
-box(734.4, 360, 750, 398, 0.78, 0.82, M.oak, { collide: true });
-cyl(742, 379, 0.16, 0.12, 0.82, 0.95, M.white, 32);
+// WC — toilet under the shaft, small basin in the L
+wallToilet(793, 268.8);
+rbox(734.4, 360, 750, 398, 0.76, 0.8, M.oak, 0.008, { collide: true });
+cyl(742, 379, 0.15, 0.11, 0.8, 0.94, M.travertine, 40);
+box(734.5, 377.5, 737.5, 380.5, 1.0, 1.02, M.brass);
 box(734.5, 365, 735.2, 393, 1.05, 1.75, M.mirror, { cast: false });
 
 // ΚΛΙΜΑΚΟΣΤΑΣΙΟ / lift lobby details
 for (const s of [-1, 1]) box(915.5, 471.5 + s * 23, 916, 471.5 + s * 0.6, 0.0, 2.15, M.black, { cast: false });
 box(914.2, 432.0, 915.0, 436.0, 1.05, 1.18, M.black, { cast: false });
 
-// balconies — planters and loungers
+// balconies — olive trees, planter, daybed
 plant(268, 600, 1.35, 'olive', M.potDark);
 plant(600, 702, 1.1, 'olive', M.pot);
-plant(289, 283, 1.15, 'leaf', M.potDark);
+model('potted_plant_02', 289, 285, { height: 0.9, collide: 0.25 });
 box(300, 712, 320, 745, 0, 0.42, M.oak, { round: 0.02, collide: true });
-box(430, 715, 488, 745, 0, 0.32, M.oak, { round: 0.02, collide: true });
-box(436, 717, 482, 743, 0.32, 0.4, M.fabric, { round: 0.04 });
+box(430, 715, 488, 745, 0, 0.3, M.teak, { round: 0.02, collide: true });
+rbox(436, 717, 482, 743, 0.3, 0.42, M.linen, 0.04);
+
+// sheer linen curtains on every glazed opening, gathered at both sides
+function curtain(ax, ay, bx, by, inset) {
+  const A = new THREE.Vector2(mx(ax), mz(ay)), B = new THREE.Vector2(mx(bx), mz(by)), L = A.distanceTo(B);
+  const g = new THREE.PlaneGeometry(L, H - 0.06, Math.max(8, Math.round(L / 0.02)), 1);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const u = p.getX(i) + L / 2; p.setZ(i, Math.sin(u / 0.075 * Math.PI) * 0.03); }
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, M.sheer);
+  m.position.set((A.x + B.x) / 2, (H - 0.06) / 2 + 0.03, (A.y + B.y) / 2);
+  m.rotation.y = Math.atan2(-(B.y - A.y), B.x - A.x); world.add(m);
+  const t = new THREE.Mesh(new THREE.BoxGeometry(L + 0.1, 0.02, 0.03), M.white); t.position.set(m.position.x, H - 0.02, m.position.z); t.rotation.y = m.rotation.y; world.add(t);
+}
+for (const [ax, ay, bx, by] of [
+  [333, 300, 333, 322], [333, 375, 333, 397],         // office → balcony 4
+  [390, 659, 412, 659], [459, 659, 483, 659],         // exam → balcony 3
+  [527, 659, 549, 659], [596, 659, 619, 659],         // waiting → balcony 3
+  [690, 709, 713, 709], [758, 709, 781, 709],         // bay window
+]) curtain(ax, ay, bx, by);
 
 /* ------------------------------------------------------------------ */
 /* interior lights (warm, no shadows: cheap on phones)                 */
