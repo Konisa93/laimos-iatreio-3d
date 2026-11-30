@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#efe9e1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Ιατρείο · Β΄ Όροφος — Παναγή Κυριακού 12, Μαρούσι</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three.module.min.js",
@@ -42,7 +42,8 @@
       <svg viewBox="0 0 24 24" width="13" height="13"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>
       Παρουσίαση
     </button>
-    <a class="pill" href="tour/">Φωτογραφίες</a>
+    <button class="pill" data-open="video">▶ Βίντεο</button>
+    <button class="pill" data-open="gallery">Gallery</button>
     <button id="sunToggle" class="pill" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>
       <span id="sunLabel">09:30</span>
@@ -79,7 +80,8 @@
     <div class="card-actions">
       <button id="cardPlay" class="primary">▶ Παρουσίαση</button>
       <button id="cardExplore">Εξερεύνηση</button>
-      <a class="btn-link" href="tour/">Φωτογραφίες</a>
+      <button class="btn-link" data-open="video">▶ Βίντεο</button>
+      <button class="btn-link" data-open="gallery">Gallery</button>
     </div>
   </div>
 </div>
@@ -99,11 +101,64 @@
   <div class="t-mark"><svg class="mark" viewBox="0 0 447 414" aria-hidden="true"><path d="M0 0h75v340h229v74H0z"/><path d="M149 0h298v414h-72V75H149z"/></svg><span>LAIMOS</span></div>
 </div>
 
+<div id="mediaVideo" class="media" hidden>
+  <video id="mvPlayer" src="tour/video/walkthrough.mp4?v=2" poster="tour/video/poster.jpg" playsinline controls preload="none"></video>
+  <button class="m-close" data-close aria-label="Κλείσιμο">✕</button>
+</div>
+
+<div id="mediaGallery" class="media" hidden>
+  <div class="g-head">
+    <div><b>GALLERY</b><span>Ιατρείο · Β΄ όροφος</span></div>
+    <button class="m-close" data-close aria-label="Κλείσιμο">✕</button>
+  </div>
+  <div class="g-grid" id="gGrid"></div>
+  <a class="g-more" href="tour/">Όλες οι φωτογραφίες με την κάτοψη →</a>
+  <div class="g-light" id="gLight" hidden>
+    <img id="gImg" alt="">
+    <p id="gCap"></p>
+    <button class="g-nav prev" id="gPrev" aria-label="Προηγούμενη">‹</button>
+    <button class="g-nav next" id="gNext" aria-label="Επόμενη">›</button>
+    <button class="m-close" id="gBack" aria-label="Πίσω στο gallery">✕</button>
+  </div>
+</div>
+
 <div id="fader"></div>
 <div id="joy"><i></i></div>
 <div id="tapring"></div>
 <div id="hint" class="off">Επιλέξτε έναν χώρο για να μπείτε</div>
 
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
+<script>
+// video + gallery overlays (plain UI, independent of the 3D)
+(() => {
+  const PH = [['01', 'Αναμονή · Υποδοχή'], ['02', 'Υποδοχή'], ['03', 'Χώρος αναμονής'], ['06', 'Γραφείο ιατρού'],
+              ['09', 'Λουτρό'], ['10', 'Εξεταστήριο'], ['12', 'Εξώστης'], ['13', 'Κλιμακοστάσιο']];
+  const $ = id => document.getElementById(id);
+  const vid = $('mediaVideo'), gal = $('mediaGallery'), player = $('mvPlayer'), light = $('gLight');
+  let cur = 0;
+  PH.forEach(([n, t], i) => {
+    const b = document.createElement('button'); b.className = 'g-item';
+    b.innerHTML = `<img src="tour/img/${n}.jpg?v=2" alt="${t}" loading="lazy"><span>${t}</span>`;
+    b.onclick = () => openPhoto(i); $('gGrid').appendChild(b);
+  });
+  function openPhoto(i) { cur = (i + PH.length) % PH.length; $('gImg').src = `tour/img/${PH[cur][0]}.jpg?v=2`; $('gImg').alt = PH[cur][1]; $('gCap').textContent = `${cur + 1} / ${PH.length} · ${PH[cur][1]}`; light.hidden = false; }
+  $('gPrev').onclick = () => openPhoto(cur - 1); $('gNext').onclick = () => openPhoto(cur + 1); $('gBack').onclick = () => { light.hidden = true; };
+  let sx = 0; light.addEventListener('pointerdown', e => { sx = e.clientX; });
+  light.addEventListener('pointerup', e => { const dx = e.clientX - sx; if (Math.abs(dx) > 40) openPhoto(cur + (dx < 0 ? 1 : -1)); });
+  function open(which) {
+    const el = which === 'video' ? vid : gal; el.hidden = false; document.body.classList.add('media-open');
+    if (which === 'video') { player.currentTime = 0; player.play().catch(() => {}); }
+  }
+  function closeAll() { player.pause(); vid.hidden = true; gal.hidden = true; light.hidden = true; document.body.classList.remove('media-open'); }
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => open(b.dataset.open)));
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeAll));
+  player.addEventListener('ended', closeAll);
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (!light.hidden) light.hidden = true; else closeAll(); }
+    if (!light.hidden && e.key === 'ArrowRight') openPhoto(cur + 1);
+    if (!light.hidden && e.key === 'ArrowLeft') openPhoto(cur - 1);
+  });
+})();
+</script>
 </body>
 </html>
