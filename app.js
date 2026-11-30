@@ -538,8 +538,19 @@ box(655, 339.6, 712, 340.2, 1.05, 1.95, M.mirror, { cast: false });
 box(676.5, 246, 697, 278, 0.28, 0.43, M.white, { round: 0.06, collide: true });
 box(675, 244.5, 698.5, 249.5, 0.43, 1.2, M.white);
 slab(723, 251, 723, 302, 0.012, 0.0, 2.0, M.glass); addCollider(R(721.5, 251, 724.5, 302));
-cyl(745, 270, 0.12, 0.12, 2.18, 2.2, M.black, 24);
+cyl(745, 270, 0.12, 0.12, 2.03, 2.05, M.brass, 24);
 box(723.5, 300, 762.5, 340.2, 0, 0.012, M.bath, { cast: false });
+// bathroom finish: stone tiles to 2.4 m on every wall, shower tray, rain-shower arm, towel rail
+const tile = (poly) => prism(poly, 0.012, 2.4, M.bath);
+tile([[587.0, 257.6], [629.6, 254.9], [629.6, 256.6], [588.7, 259.2], [588.7, 292.2], [587.0, 292.2]]);
+tile([[658.0, 253.1], [762.8, 246.6], [762.8, 248.3], [658.0, 254.8]]);
+tile(R(761.1, 248.3, 762.8, 338.6));
+tile(R(587.0, 338.6, 762.8, 340.3));
+tile(R(587.0, 337.4, 588.7, 338.6));
+box(724, 250, 761, 300, 0.012, 0.03, M.stone, { cast: false });
+cyl(752, 270, 0.012, 0.012, 2.05, 2.2, M.brass, 8);
+box(745, 265, 760, 275, 2.04, 2.06, M.brass);
+box(598, 336.8, 640, 337.6, 1.0, 1.02, M.brass); box(598, 336.8, 640, 337.6, 1.2, 1.22, M.brass);
 
 // WC — toilet under the shaft, basin in the L
 box(783, 270, 803, 300, 0.28, 0.43, M.white, { round: 0.06, collide: true });
@@ -1071,6 +1082,24 @@ addEventListener('resize', () => {
 camera.aspect = innerWidth / innerHeight;
 player.set(mx(600), mz(500)); lookAtPlan(760, 680); snapView();
 mode = 'none'; setMode('model', { instant: true }); orbit.autoRotate = true;
+// photo-tour viewpoints (plan points): camera → look target. ?view=NN renders one clean frame for the AI reference.
+const VIEWS = {
+  '01': [[805, 452], [600, 565]], '02': [[705, 600], [628, 425]], '03': [[600, 615], [770, 650]],
+  '04': [[742, 640], [560, 470]], '05': [[700, 500], [500, 590]], '06': [[528, 432], [355, 350]],
+  '07': [[345, 420], [540, 300]], '08': [[590, 300], [765, 302], 114, 1.75, 0.7], '09': [[752, 300], [590, 322]],
+  '10': [[752, 405], [796, 284]], '11': [[482, 505], [348, 585]], '12': [[360, 470], [465, 660]],
+  '13': [[548, 738], [280, 680]], '14': [[290, 748], [275, 575]], '15': [[292, 352], [480, 420]],
+  '16': [[862, 480], [918, 330]],
+};
+const viewId = new URLSearchParams(location.search).get('view');
+if (viewId && VIEWS[viewId]) {
+  const [[cx, cy], [tx, ty], hfov = 92, eye = 1.55, tilt = 0.1] = VIEWS[viewId];
+  state.lampsMode = 'manual'; state.lampsOn = true; applyLamps();
+  document.body.classList.add('shot'); mode = 'none'; orbit.enabled = false; orbit.autoRotate = false;
+  camera.position.set(mx(cx), eye, mz(cy)); camera.lookAt(mx(tx), eye - tilt, mz(ty));
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(hfov / 2)) / camera.aspect));
+  camera.updateProjectionMatrix();
+}
 window.app = { goRoom, ROOMS, state, updateSun, setMode, startTour, AREA, seek: (i, f = 0.5) => { enterShot(i); tour.t = SHOTS[i].dur * f; }, pause: p => tourPause(p), get mode() { return mode; } };
 updateSun();
 
@@ -1179,5 +1208,5 @@ function frame() {
 renderer.compile(scene, camera);
 requestAnimationFrame(() => {
   frame();
-  setTimeout(() => { document.getElementById('loader').classList.add('done'); showCard('start'); }, 350);
+  setTimeout(() => { document.getElementById('loader').classList.add('done'); if (!viewId) showCard('start'); setTimeout(() => { window.__ready = true; }, 1500); }, 350);
 });

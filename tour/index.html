@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1a17">
+<title>Ιατρείο · Β΄ Όροφος — Φωτογραφίες</title>
+<style>
+:root{
+  /* Layout: full-bleed photo stage, caption + plan overlaid on a soft bottom gradient; desktop splits photo | info */
+  --ink:#1c1a17; --paper:#f3eee7; --mute:#a89f93; --accent:#c9a46b; --glass:rgba(28,26,23,.42);
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+  --sans:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font-family:var(--sans);overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+
+/* stage */
+#stage{position:fixed;inset:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;overflow:hidden}
+.slide.on{opacity:1}
+.slide .bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.55);transform:scale(1.1)}
+.slide img{position:absolute;left:50%;top:50%;height:100%;width:auto;max-width:none;transform:translate(-50%,-50%) scale(1.0);transition:transform 9s ease-out}
+.slide.on img{transform:translate(-50%,-50%) scale(1.06)}
+@media (max-aspect-ratio:3/4){.slide img{width:100%;height:100%;object-fit:cover}}
+@media (prefers-reduced-motion:reduce){.slide img,.slide.on img{transition:none;transform:translate(-50%,-50%)}}
+
+/* top bar */
+.top{position:fixed;z-index:6;top:0;left:0;right:0;padding:calc(14px + var(--sat)) max(16px,var(--sar)) 0 max(16px,var(--sal));
+  display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(28,26,23,.45),rgba(28,26,23,0));height:120px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:20px;height:19px;fill:var(--paper)}
+.brand b{display:block;font-weight:400;font-size:13px;letter-spacing:.24em}
+.brand small{display:block;font-size:10.5px;letter-spacing:.12em;color:#ddd3c6;margin-top:3px}
+.top a{pointer-events:auto;color:var(--paper);text-decoration:none;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid rgba(243,238,231,.45);border-radius:999px;padding:8px 13px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+/* caption block */
+.info{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:70px max(18px,var(--sar)) calc(16px + var(--sab)) max(18px,var(--sal));
+  background:linear-gradient(to top,rgba(20,18,16,.78) 0%,rgba(20,18,16,.45) 55%,rgba(20,18,16,0) 100%);display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.cap{min-width:0}
+.cap .k{font-size:10.5px;letter-spacing:.3em;color:#d9cdbb;font-variant-numeric:tabular-nums}
+.cap h1{margin:6px 0 4px;font-weight:300;font-size:clamp(26px,7vw,44px);letter-spacing:.12em;text-transform:uppercase;text-wrap:balance;line-height:1.05}
+.cap p{margin:0;font-size:13px;line-height:1.45;color:#eee6da;max-width:44ch}
+.cap .a{margin-top:7px;font-size:12px;letter-spacing:.12em;color:var(--accent);font-variant-numeric:tabular-nums}
+.cap.swap{animation:cap .7s ease}
+@keyframes cap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.plan{position:relative;width:132px;aspect-ratio:1238/918;border-radius:10px;overflow:hidden;background:#f6f2ec;box-shadow:0 6px 24px rgba(0,0,0,.35);cursor:pointer}
+.plan img{width:100%;height:100%;display:block;opacity:.85;filter:sepia(.25) contrast(1.05)}
+.plan svg{position:absolute;inset:0;width:100%;height:100%}
+.bar{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.dots{display:flex;gap:5px;flex:1;min-width:0}
+.dots i{flex:1;height:2px;border-radius:2px;background:rgba(243,238,231,.25);transition:background .4s}
+.dots i.on{background:var(--paper)}
+.nav{display:flex;gap:8px}
+.nav button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(243,238,231,.45);background:var(--glass);display:grid;place-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nav button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
+.nav .play.on{background:var(--paper);color:var(--ink)}
+button:focus-visible,a:focus-visible,.plan:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* big plan overlay */
+#bigplan{position:fixed;inset:0;z-index:20;background:rgba(20,18,16,.86);display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .4s}
+#bigplan.on{opacity:1;pointer-events:auto}
+#bigplan .wrap{position:relative;width:min(900px,100%);aspect-ratio:1238/918;background:#f6f2ec;border-radius:14px;overflow:hidden}
+#bigplan img{width:100%;height:100%;display:block;filter:sepia(.25)}
+#bigplan svg{position:absolute;inset:0;width:100%;height:100%}
+#bigplan p{position:absolute;left:0;right:0;bottom:calc(18px + var(--sab));text-align:center;font-size:12px;letter-spacing:.08em;color:#d9cdbb;margin:0}
+#bigplan .pin{cursor:pointer}
+
+@media (min-width:900px){
+  .info{left:auto;right:0;top:0;width:380px;padding:120px 30px 30px;background:linear-gradient(to left,rgba(20,18,16,.85),rgba(20,18,16,.55) 70%,rgba(20,18,16,0));
+    grid-template-columns:1fr;align-content:end}
+  .plan{width:100%}
+  .slide img{left:calc(50% - 190px)}
+}
+</style>
+</head>
+<body>
+<div id="stage" aria-live="polite"></div>
+
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 447 414" aria-hidden="true"><path d="M0 0h75v340h229v74H0z"/><path d="M149 0h298v414h-72V75H149z"/></svg>
+    <div><b>ΙΑΤΡΕΙΟ · Β΄ ΟΡΟΦΟΣ</b><small>Παναγή Κυριακού 12 · Μαρούσι</small></div>
+  </div>
+  <a href="../">3D περιήγηση</a>
+</header>
+
+<section class="info">
+  <div class="cap" id="cap"><div class="k" id="k"></div><h1 id="t"></h1><p id="s"></p><div class="a" id="a"></div></div>
+  <div class="plan" id="plan" tabindex="0" role="button" aria-label="Κάτοψη: πού τραβήχτηκε η φωτογραφία">
+    <img src="img/plan.png" alt="">
+    <svg viewBox="0 0 810 600" preserveAspectRatio="none" id="planSvg"></svg>
+  </div>
+  <div class="bar">
+    <div class="dots" id="dots"></div>
+    <div class="nav">
+      <button id="prev" aria-label="Προηγούμενη"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="play" class="play" aria-label="Αυτόματη προβολή"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></button>
+      <button id="next" aria-label="Επόμενη"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<div id="bigplan" aria-hidden="true">
+  <div class="wrap"><img src="img/plan.png" alt="Κάτοψη Β΄ ορόφου"><svg viewBox="0 0 810 600" preserveAspectRatio="none" id="bigSvg"></svg></div>
+  <p>Πατήστε ένα σημείο για να δείτε τη φωτογραφία</p>
+</div>
+
+<script>
+// camera position → look target, in the drawing's PDF points (same viewpoints as the 3D reference frames)
+const SHOTS = [
+  { src:'01', k:'Είσοδος', t:'Αναμονή · Υποδοχή', s:'Ο ενιαίος χώρος υποδοχής όπως τον βλέπει ο επισκέπτης μπαίνοντας.', a:29.0, c:[805,452], l:[600,565] },
+  { src:'02', k:'Υποδοχή', t:'Υποδοχή', s:'Πάγκος από δρυ με κάθετες περσίδες και κρυφό φωτισμό, ντουλάπια οροφής.', c:[705,600], l:[628,425] },
+  { src:'03', k:'Αναμονή', t:'Χώρος αναμονής', s:'Γωνιακός καναπές μπουκλέ στο έρκερ, τραπεζάκι από τραβερτίνη.', a:29.0, c:[600,615], l:[770,650] },
+  { src:'04', k:'Αναμονή', t:'Χώρος αναμονής', s:'Τηλεόραση σε κονσόλα δρυός, στο βάθος η υποδοχή και το γραφείο.', c:[742,640], l:[560,470] },
+  { src:'05', k:'Αναμονή', t:'Χώρος αναμονής', s:'Συρόμενη μπαλκονόπορτα προς τον εξώστη 3 με λινές κουρτίνες.', c:[700,500], l:[500,590] },
+  { src:'06', k:'Γραφείο', t:'Γραφείο ιατρού', s:'Γραφείο δρυός, πολυθρόνες μπουκλέ και έξοδος στον εξώστη 4.', a:14.2, c:[528,432], l:[355,350] },
+  { src:'07', k:'Γραφείο', t:'Γραφείο ιατρού', s:'Ενιαίος τοίχος ντουλάπας από δρυ χωρίς λαβές.', c:[345,420], l:[540,300] },
+  { src:'08', k:'Εξώστης 4', t:'Γραφείο από τον εξώστη', s:'Η θέα από τον εξώστη 4 προς το γραφείο.', a:1.3, c:[292,352], l:[480,420] },
+  { src:'09', k:'Λουτρό', t:'Λουτρό', s:'Κρεμαστή λεκάνη, ντουζιέρα με γυάλινο διαχωριστικό, έπιπλο δρυός.', a:4.7, c:[590,300], l:[765,302] },
+  { src:'10', k:'Εξεταστήριο', t:'Εξεταστήριο', s:'Εξεταστική κλίνη σε βάση δρυός, συρόμενη επικοινωνία με το γραφείο.', a:10.8, c:[482,505], l:[348,585] },
+  { src:'11', k:'Εξεταστήριο', t:'Εξεταστήριο', s:'Έξοδος στον εξώστη 3 με διάφανες κουρτίνες.', c:[360,470], l:[465,660] },
+  { src:'12', k:'Εξώστης 3', t:'Εξώστης', s:'Πλάκες από φυσική πέτρα, γυάλινο κιγκλίδωμα, θέα στον δρόμο.', a:9.7, c:[548,738], l:[280,680] },
+  { src:'13', k:'Κλιμακοστάσιο', t:'Κλιμακοστάσιο', s:'Ελικοειδής σκάλα με αιωρούμενα σκαλοπάτια δρυός και φωτισμό LED.', c:[862,480], l:[918,330] },
+];
+const X0 = 230, Y0 = 200;   // plan image crop origin (PDF points)
+const fmt = a => '≈ ' + a.toFixed(1).replace('.', ',') + ' m²';
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+let cur = -1, timer = null;
+
+SHOTS.forEach((sh, i) => {
+  const d = document.createElement('div'); d.className = 'slide';
+  d.innerHTML = `<div class="bg" style="background-image:url(img/${sh.src}-t.jpg)"></div><img alt="${sh.t}" ${i < 2 ? `src="img/${sh.src}.jpg"` : `data-src="img/${sh.src}.jpg"`}>`;
+  stage.appendChild(d); sh.el = d;
+  $('dots').appendChild(document.createElement('i'));
+});
+
+function pins(svg, active, all) {
+  const cone = (sh, on) => {
+    const cx = sh.c[0] - X0, cy = sh.c[1] - Y0, ang = Math.atan2(sh.l[1] - sh.c[1], sh.l[0] - sh.c[0]);
+    const r = 70, w = 0.55;
+    const p = `M${cx},${cy} L${cx + r * Math.cos(ang - w)},${cy + r * Math.sin(ang - w)} A${r},${r} 0 0 1 ${cx + r * Math.cos(ang + w)},${cy + r * Math.sin(ang + w)} Z`;
+    return `<path d="${p}" fill="${on ? 'rgba(201,164,107,.45)' : 'rgba(28,26,23,.12)'}"/><circle cx="${cx}" cy="${cy}" r="${on ? 13 : 9}" fill="${on ? '#c9a46b' : '#1c1a17'}" stroke="#fff" stroke-width="4"/>`;
+  };
+  svg.innerHTML = all ? SHOTS.map((sh, i) => `<g class="pin" data-i="${i}">${cone(sh, i === active)}</g>`).join('') : cone(SHOTS[active], true);
+}
+
+function show(i) {
+  i = (i + SHOTS.length) % SHOTS.length; if (i === cur) return;
+  const sh = SHOTS[i];
+  const img = sh.el.querySelector('img'); if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+  [i + 1, i + 2].forEach(j => { const n = SHOTS[j % SHOTS.length].el.querySelector('img'); if (n.dataset.src) { n.src = n.dataset.src; delete n.dataset.src; } });
+  if (cur >= 0) SHOTS[cur].el.classList.remove('on');
+  sh.el.classList.add('on'); cur = i;
+  $('k').textContent = `${String(i + 1).padStart(2, '0')} / ${SHOTS.length} · ${sh.k}`;
+  $('t').textContent = sh.t; $('s').textContent = sh.s; $('a').textContent = sh.a ? 'Καθαρό εμβαδόν ' + fmt(sh.a) : '';
+  const c = $('cap'); c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
+  [...$('dots').children].forEach((d, j) => d.classList.toggle('on', j === i));
+  pins($('planSvg'), i, false); pins($('bigSvg'), i, true);
+  try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+}
+const next = () => show(cur + 1), prev = () => show(cur - 1);
+function setPlay(on) {
+  clearInterval(timer); timer = on ? setInterval(next, 6000) : null;
+  $('play').classList.toggle('on', on); $('play').setAttribute('aria-label', on ? 'Παύση' : 'Αυτόματη προβολή');
+}
+$('next').onclick = () => { setPlay(false); next(); };
+$('prev').onclick = () => { setPlay(false); prev(); };
+$('play').onclick = () => setPlay(!timer);
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('prev').click(); if (e.key === 'Escape') $('bigplan').classList.remove('on'); });
+
+// swipe
+let sx = 0, sy = 0, st = 0;
+stage.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; st = Date.now(); });
+stage.addEventListener('pointerup', e => {
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { setPlay(false); dx < 0 ? next() : prev(); }
+  else if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && Date.now() - st < 300) { setPlay(false); e.clientX > innerWidth / 2 ? next() : prev(); }
+});
+
+// plan: tap to open, tap a pin to jump
+$('plan').onclick = () => $('bigplan').classList.add('on');
+$('plan').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('bigplan').classList.add('on'); } };
+$('bigplan').onclick = e => {
+  const g = e.target.closest('.pin'); if (g) { setPlay(false); show(+g.dataset.i); }
+  $('bigplan').classList.remove('on');
+};
+
+const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); return n >= 1 && n <= SHOTS.length ? n - 1 : 0; };
+addEventListener('hashchange', () => show(fromHash()));
+show(fromHash());
+</script>
+</body>
+</html>

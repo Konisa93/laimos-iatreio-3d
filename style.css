@@ -160,3 +160,6 @@ body.touring #tourHud{opacity:1}
 @media (prefers-reduced-motion:reduce){
   #card,.card-in,#caption,#tourHud{transition:none}
 }
+body.shot .hud-top,body.shot .hud-bottom,body.shot #minimap,body.shot #labels,body.shot #hint,body.shot #card,body.shot #tourHud,body.shot #joy,body.shot #loader{display:none!important}
+.card-actions .btn-link{border:1px solid rgba(43,40,36,.25);background:rgba(255,255,255,.55);padding:12px 20px;border-radius:999px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+a.pill{color:var(--ink);text-decoration:none}
