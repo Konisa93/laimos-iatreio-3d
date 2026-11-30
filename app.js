@@ -72,7 +72,20 @@ function canvasTex(size, draw, { repeat = 1, srgb = true } = {}) {
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-// light natural oak planks — texture tile = 2.4 m
+// real photographed textures (Poly Haven, CC0): light oak plank floor, polished white marble
+const texLoader = new THREE.TextureLoader();
+function photoTex(url, repeat, srgb = true) {
+  const t = texLoader.load(url);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const OAK_PHOTO_TILE = 1.7;   // the scan covers 1.7 x 1.7 m of floor
+const oakPhotoTex = photoTex('textures/oak_floor.jpg?v=1', 1 / OAK_PHOTO_TILE);
+const oakPhotoNor = photoTex('textures/oak_floor_nor.jpg?v=1', 1 / OAK_PHOTO_TILE, false);
+const marbleTex = photoTex('textures/marble_white.jpg?v=1', 1);
+// (older procedural oak, kept for reference) light natural oak planks — texture tile = 2.4 m
 const OAK_TILE = 2.4;
 const oakFloorTex = canvasTex(2048, (g, n) => {
   const r = rng(7); const pxm = n / OAK_TILE; const pw = 0.19 * pxm;
@@ -168,7 +181,8 @@ const M = {
   wall: new THREE.MeshStandardMaterial({ color: 0xf0e9de, roughness: 0.93 }),
   cap: new THREE.MeshStandardMaterial({ color: 0x2c2a27, roughness: 0.9 }),
   ceiling: new THREE.MeshStandardMaterial({ color: 0xf6f3ee, roughness: 0.95 }),
-  floor: new THREE.MeshStandardMaterial({ map: oakFloorTex, roughness: 0.5, envMapIntensity: 0.6 }),
+  floor: new THREE.MeshStandardMaterial({ map: oakPhotoTex, normalMap: oakPhotoNor, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.45, envMapIntensity: 0.6 }),
+  marble: new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.12, envMapIntensity: 1.0 }),
   bath: new THREE.MeshStandardMaterial({ map: bathTex, roughness: 0.35 }),
   paver: new THREE.MeshStandardMaterial({ map: paverTex, roughness: 0.85 }),
   oak: new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.55, color: 0xffffff }),
@@ -569,7 +583,7 @@ for (const [x, y, yaw, m] of [[790, 563, Math.PI / 2, M.linen], [790, 618, Math.
   p.position.set(mx(x), 0.66, mz(y)); p.rotation.set(-0.28, yaw, 0, 'YXZ'); p.castShadow = p.receiveShadow = true; world.add(p);
 }
 addCollider(R(758, 527, 810, 707)); addCollider(R(671, 656, 810, 707));
-cyl(710, 588, 0.2, 0.26, 0.0, 0.33, M.travertine, 48); cyl(710, 588, 0.44, 0.44, 0.33, 0.39, M.travertine, 64);   // round travertine table
+cyl(710, 588, 0.2, 0.26, 0.0, 0.33, M.marble, 48); cyl(710, 588, 0.44, 0.44, 0.33, 0.39, M.marble, 64);   // round white marble table
 circleCollider(710, 588, 0.46);
 model('ceramic_vase_01', 702, 582, { height: 0.24, z: 0.39 });
 pouf(636, 561); pouf(636, 603);
