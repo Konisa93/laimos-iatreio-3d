@@ -61,6 +61,20 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .nav .play.on{background:var(--paper);color:var(--ink)}
 button:focus-visible,a:focus-visible,.plan:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
+.links{display:flex;gap:8px;pointer-events:auto}
+.vbtn{display:flex;align-items:center;gap:6px;color:var(--ink);background:var(--paper);font-size:11px;letter-spacing:.14em;text-transform:uppercase;border-radius:999px;padding:8px 14px}
+.vbtn svg{width:12px;height:12px;fill:currentColor}
+#vid{position:fixed;inset:0;z-index:30;background:#0d0c0b;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s}
+#vid.on{opacity:1;pointer-events:auto}
+#vid video{max-width:100%;max-height:100%;width:auto;height:100%;aspect-ratio:9/16;background:#000}
+#closeVideo{position:absolute;top:calc(14px + var(--sat));right:calc(16px + var(--sar));width:42px;height:42px;border-radius:50%;border:1px solid rgba(243,238,231,.5);background:rgba(28,26,23,.5);color:#fff;font-size:15px}
+
+@media (max-width:520px){
+  .brand b{font-size:11px;letter-spacing:.14em;white-space:nowrap}
+  .brand small{white-space:nowrap;font-size:10px}
+  .links{gap:6px}
+  .top a,.vbtn{padding:7px 10px;font-size:10px;letter-spacing:.1em}
+}
 /* big plan overlay */
 #bigplan{position:fixed;inset:0;z-index:20;background:rgba(20,18,16,.86);display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .4s}
 #bigplan.on{opacity:1;pointer-events:auto}
@@ -86,7 +100,10 @@ button:focus-visible,a:focus-visible,.plan:focus-visible{outline:2px solid var(-
     <svg viewBox="0 0 447 414" aria-hidden="true"><path d="M0 0h75v340h229v74H0z"/><path d="M149 0h298v414h-72V75H149z"/></svg>
     <div><b>ΙΑΤΡΕΙΟ · Β΄ ΟΡΟΦΟΣ</b><small>Παναγή Κυριακού 12 · Μαρούσι</small></div>
   </div>
-  <a href="../">3D περιήγηση</a>
+  <div class="links">
+    <button id="openVideo" class="vbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Βίντεο</button>
+    <a href="../" aria-label="3D περιήγηση">3D</a>
+  </div>
 </header>
 
 <section class="info">
@@ -104,6 +121,11 @@ button:focus-visible,a:focus-visible,.plan:focus-visible{outline:2px solid var(-
     </div>
   </div>
 </section>
+
+<div id="vid" aria-hidden="true">
+  <video id="vplayer" src="video/walkthrough.mp4" poster="video/poster.jpg" playsinline controls preload="none"></video>
+  <button id="closeVideo" aria-label="Κλείσιμο βίντεο">✕</button>
+</div>
 
 <div id="bigplan" aria-hidden="true">
   <div class="wrap"><img src="img/plan.png" alt="Κάτοψη Β΄ ορόφου"><svg viewBox="0 0 810 600" preserveAspectRatio="none" id="bigSvg"></svg></div>
@@ -172,7 +194,7 @@ function setPlay(on) {
 $('next').onclick = () => { setPlay(false); next(); };
 $('prev').onclick = () => { setPlay(false); prev(); };
 $('play').onclick = () => setPlay(!timer);
-addEventListener('keydown', e => { if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('prev').click(); if (e.key === 'Escape') $('bigplan').classList.remove('on'); });
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') $('next').click(); if (e.key === 'ArrowLeft') $('prev').click(); if (e.key === 'Escape') { $('bigplan').classList.remove('on'); if (vid.classList.contains('on')) $('closeVideo').click(); } });
 
 // swipe
 let sx = 0, sy = 0, st = 0;
@@ -182,6 +204,12 @@ stage.addEventListener('pointerup', e => {
   if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { setPlay(false); dx < 0 ? next() : prev(); }
   else if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && Date.now() - st < 300) { setPlay(false); e.clientX > innerWidth / 2 ? next() : prev(); }
 });
+
+// walkthrough video
+const vid = $('vid'), vp = $('vplayer');
+$('openVideo').onclick = () => { setPlay(false); vid.classList.add('on'); vid.setAttribute('aria-hidden', 'false'); vp.currentTime = 0; vp.play().catch(() => {}); };
+$('closeVideo').onclick = () => { vp.pause(); vid.classList.remove('on'); vid.setAttribute('aria-hidden', 'true'); };
+vp.addEventListener('ended', () => $('closeVideo').click());
 
 // plan: tap to open, tap a pin to jump
 $('plan').onclick = () => $('bigplan').classList.add('on');
