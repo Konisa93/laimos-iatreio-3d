@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#efe9e1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Ιατρείο · Β΄ Όροφος — Παναγή Κυριακού 12, Μαρούσι</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three.module.min.js",
@@ -102,7 +102,11 @@
 </div>
 
 <div id="mediaVideo" class="media" hidden>
-  <video id="mvPlayer" src="tour/video/blueprint-film.mp4?v=2" poster="tour/video/blueprint-poster.jpg?v=2" playsinline controls preload="none"></video>
+  <div class="v-tabs" role="tablist">
+    <button class="v-tab on" data-v="film" role="tab">Ταινία 3D</button>
+    <button class="v-tab" data-v="ai" role="tab">Βίντεο AI</button>
+  </div>
+  <video id="mvPlayer" class="wide" src="tour/video/blueprint-film.mp4?v=2" poster="tour/video/blueprint-poster.jpg?v=2" playsinline controls preload="none"></video>
   <button class="m-close" data-close aria-label="Κλείσιμο">✕</button>
 </div>
 
@@ -153,6 +157,14 @@
   document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => open(b.dataset.open)));
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeAll));
   player.addEventListener('ended', closeAll);
+  const VIDS = { film: ['tour/video/blueprint-film.mp4?v=2', 'tour/video/blueprint-poster.jpg?v=2', 'wide'],
+                 ai: ['tour/video/seedance-walkthrough.mp4?v=1', 'tour/video/seedance-poster.jpg?v=1', 'tall'] };
+  document.querySelectorAll('.v-tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.v-tab').forEach(x => x.classList.toggle('on', x === t));
+    const [src, poster, cls] = VIDS[t.dataset.v];
+    player.pause(); player.className = cls; player.poster = poster; player.src = src;
+    player.currentTime = 0; player.play().catch(() => {});
+  }));
   addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (!light.hidden) light.hidden = true; else closeAll(); }
     if (!light.hidden && e.key === 'ArrowRight') openPhoto(cur + 1);
